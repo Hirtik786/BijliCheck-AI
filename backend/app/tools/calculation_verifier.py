@@ -107,7 +107,22 @@ def verify_bill_calculations(bill: ExtractedBillData) -> Dict[str, Any]:
     tax_discrepancy = round(billed_taxes_total - expected_taxes_total, 2)
 
     # 4. Total Payable Recalculation
-    # Net payable = charges + taxes + arrears
+    # Check internal arithmetic addition on the bill face: itemized charges + taxes + arrears == net payable
+    internal_sum = round(
+        billed_variable_cost +
+        bill.charges.meter_rent +
+        bill.charges.fuel_price_adjustment +
+        bill.charges.fc_surcharge +
+        bill.charges.qta_surcharge +
+        bill.charges.other_charges +
+        billed_taxes_total +
+        bill.arrears,
+        2
+    )
+    billed_net_payable = bill.net_payable_within_due_date
+    internal_discrepancy = round(billed_net_payable - internal_sum, 2)
+
+    # Expected benchmark total based on standard NEPRA tariff slabs
     expected_current_total = (
         expected_variable_cost +
         bill.charges.meter_rent +
@@ -118,10 +133,10 @@ def verify_bill_calculations(bill: ExtractedBillData) -> Dict[str, Any]:
         billed_taxes_total
     )
     expected_net_payable = round(expected_current_total + bill.arrears, 2)
-    billed_net_payable = bill.net_payable_within_due_date
-    total_discrepancy = round(billed_net_payable - expected_net_payable, 2)
+    tariff_total_discrepancy = round(billed_net_payable - expected_net_payable, 2)
 
-    if abs(total_discrepancy) > 10.0:
+    # Flag verified arithmetic addition error if itemized line items do not sum to net payable
+    if abs(internal_discrepancy) > 10.0:
         findings.append(InvestigationFinding(
             id="CALC-SUM-01",
             agent_source="Calculation Verification Agent",
@@ -130,15 +145,15 @@ def verify_bill_calculations(bill: ExtractedBillData) -> Dict[str, Any]:
             title="Net Payable Sum Discrepancy",
             description=(
                 f"Total payable within due date on bill (Rs. {billed_net_payable:,.2f}) differs from "
-                f"sum of itemized components (Rs. {expected_net_payable:,.2f}). Difference: Rs. {total_discrepancy:+,.2f}."
+                f"sum of itemized components (Rs. {internal_sum:,.2f}). Arithmetic overcharge/error: Rs. {internal_discrepancy:+,.2f}."
             ),
-            discrepancy_amount=abs(total_discrepancy),
+            discrepancy_amount=abs(internal_discrepancy),
             supporting_evidence=[
-                f"Expected sum: Rs. {expected_net_payable:,.2f}",
-                f"Billed sum: Rs. {billed_net_payable:,.2f}",
-                f"Difference: Rs. {total_discrepancy:+,.2f}"
+                f"Itemized components sum: Rs. {internal_sum:,.2f}",
+                f"Billed net payable: Rs. {billed_net_payable:,.2f}",
+                f"Arithmetic Discrepancy: Rs. {internal_discrepancy:+,.2f}"
             ],
-            confidence=0.95
+            confidence=0.98
         ))
 
     is_valid = (len([f for f in findings if f.category == FindingCategory.VERIFIED_CALCULATION_ERROR]) == 0)
@@ -156,7 +171,7 @@ def verify_bill_calculations(bill: ExtractedBillData) -> Dict[str, Any]:
         taxes_discrepancy=tax_discrepancy,
         expected_total_payable=expected_net_payable,
         billed_total_payable=billed_net_payable,
-        total_discrepancy=total_discrepancy,
+        total_discrepancy=tariff_total_discrepancy,
         slab_breakdown=[SlabCalculationDetail(**s) for s in slab_details],
         is_arithmetic_valid=is_valid
     )
