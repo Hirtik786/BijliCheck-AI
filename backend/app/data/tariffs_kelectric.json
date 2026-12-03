@@ -1,0 +1,98 @@
+{
+  "source": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)",
+  "effective_date": "2024-2026",
+  "disclaimers": "Tariffs are governed by NEPRA determination and Federal Government notifications. Fuel Price Adjustments (FPA) vary monthly.",
+  "surcharges": {
+    "fc_surcharge_per_unit": 3.23,
+    "tv_license_fee_domestic": 35.00,
+    "sales_tax_rate": 0.18,
+    "electricity_duty_rate": 0.015,
+    "advance_tax_threshold_amount": 25000.0,
+    "advance_tax_rate": 0.075
+  },
+  "residential": {
+    "protected_eligibility_criteria": "Continuous consumption <= 200 units for the preceding 6 consecutive billing months.",
+    "protected_slabs": [
+      {
+        "min_units": 1,
+        "max_units": 50,
+        "base_rate": 3.95,
+        "slab_name": "Protected 1-50 units"
+      },
+      {
+        "min_units": 51,
+        "max_units": 100,
+        "base_rate": 7.74,
+        "slab_name": "Protected 51-100 units"
+      },
+      {
+        "min_units": 101,
+        "max_units": 200,
+        "base_rate": 10.06,
+        "slab_name": "Protected 101-200 units"
+      }
+    ],
+    "unprotected_slabs": [
+      {
+        "min_units": 1,
+        "max_units": 100,
+        "base_rate": 16.48,
+        "slab_name": "Unprotected 1-100 units"
+      },
+      {
+        "min_units": 101,
+        "max_units": 200,
+        "base_rate": 22.95,
+        "slab_name": "Unprotected 101-200 units"
+      },
+      {
+        "min_units": 201,
+        "max_units": 300,
+        "base_rate": 27.14,
+        "slab_name": "Unprotected 201-300 units"
+      },
+      {
+        "min_units": 301,
+        "max_units": 400,
+        "base_rate": 32.03,
+        "slab_name": "Unprotected 301-400 units"
+      },
+      {
+        "min_units": 401,
+        "max_units": 500,
+        "base_rate": 35.24,
+        "slab_name": "Unprotected 401-500 units"
+      },
+      {
+        "min_units": 501,
+        "max_units": 600,
+        "base_rate": 36.66,
+        "slab_name": "Unprotected 501-600 units"
+      },
+      {
+        "min_units": 601,
+        "max_units": 700,
+        "base_rate": 37.80,
+        "slab_name": "Unprotected 601-700 units"
+      },
+      {
+        "min_units": 701,
+        "max_units": null,
+        "base_rate": 42.72,
+        "slab_name": "Unprotected 701+ units"
+      }
+    ],
+    "time_of_use": {
+      "peak_rate": 41.50,
+      "off_peak_rate": 35.50,
+      "applicable_load_kw_min": 5.0
+    }
+  },
+  "commercial_a2": {
+    "base_rate": 39.50,
+    "fixed_charges_per_kw": 500.00
+  },
+  "general_services_a3": {
+    "base_rate": 38.00
+  }
+}

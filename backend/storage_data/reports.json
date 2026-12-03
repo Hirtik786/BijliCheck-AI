@@ -1,0 +1,485 @@
+{
+  "REP-20261203-6F1A1B": {
+    "report_id": "REP-20261203-6F1A1B",
+    "saved_at": "2026-12-03T23:30:27.902388",
+    "report": {
+      "report_id": "REP-20261203-6F1A1B",
+      "created_at": "2026-12-03 23:30:27.902388",
+      "consumer_number": "0400012345678",
+      "provider": "K-Electric",
+      "billing_month": "October 2026",
+      "overall_category": "Verified Calculation Error",
+      "overall_confidence": 0.94,
+      "executive_summary": "Investigation for K-Electric consumer #0400012345678 (October 2026): Calculation discrepancies were mathematically detected on this bill. Units billed: 380.0 kWh across tariff category 'A-1 Residential'. Total amount payable within due date: PKR 17,500.00. Total potential quantifiable discrepancy identified: PKR 3,927.05.",
+      "total_potential_overcharge_pkr": 3927.05,
+      "calculation_audit": {
+        "meter_reading_verified": false,
+        "calculated_units": 350.0,
+        "billed_units": 380.0,
+        "unit_discrepancy": 30.0,
+        "expected_variable_charges": 9219.4,
+        "billed_variable_charges": 10450.0,
+        "variable_charges_discrepancy": 1230.6,
+        "expected_taxes": 2278.71,
+        "billed_taxes": 2606.75,
+        "taxes_discrepancy": 328.04,
+        "expected_total_payable": 14803.55,
+        "billed_total_payable": 17500.0,
+        "total_discrepancy": 2696.45,
+        "slab_breakdown": [
+          {
+            "slab_range": "Unprotected 1-100 units",
+            "units": 100.0,
+            "rate_per_unit": 16.48,
+            "cost": 1648.0
+          },
+          {
+            "slab_range": "Unprotected 101-200 units",
+            "units": 100.0,
+            "rate_per_unit": 22.95,
+            "cost": 2295.0
+          },
+          {
+            "slab_range": "Unprotected 201-300 units",
+            "units": 100.0,
+            "rate_per_unit": 27.14,
+            "cost": 2714.0
+          },
+          {
+            "slab_range": "Unprotected 301-400 units",
+            "units": 80.0,
+            "rate_per_unit": 32.03,
+            "cost": 2562.4
+          }
+        ],
+        "is_arithmetic_valid": false
+      },
+      "tariff_assessment": {
+        "tariff_category": "A-1 Residential",
+        "is_protected_eligible": false,
+        "current_status_protected": false,
+        "slab_jump_detected": false,
+        "reference_schedule": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)",
+        "applicable_base_rate_summary": "Protected: Rs. 3.95-10.06/unit | Unprotected: Rs. 16.48-42.72/unit | FC Surcharge: Rs. 3.23/unit",
+        "notes": "Partial history (5/6 months available): all under 200 units: False."
+      },
+      "consumption_analysis": {
+        "current_units": 380.0,
+        "previous_month_units": 345.0,
+        "mom_percentage_change": 10.14,
+        "historical_average_units": 331.0,
+        "historical_min_units": 290.0,
+        "historical_max_units": 360.0,
+        "consumption_surge_detected": false,
+        "explanation": "Consumption is 380.0 kWh. Previous month was 345.0 kWh (+10.1%). 12-month average is 331.0 kWh. Within expected variance."
+      },
+      "findings": [
+        {
+          "id": "CALC-METER-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Meter Reading Arithmetic Discrepancy",
+          "description": "Billed units (380.0 kWh) do not match the meter reading difference: Current (4870.0) - Previous (4520.0) = 350.0 kWh. Difference: +30.00 units.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current Reading: 4870.0",
+            "Previous Reading: 4520.0",
+            "Multiplier: 1.0",
+            "Formula: (Current - Previous) * Multiplier = 350.0",
+            "Billed: 380.0"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "CALC-VAR-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "Variable Energy Charges Variance",
+          "description": "Billed variable energy cost (Rs. 10,450.00) deviates from standard NEPRA slab calculation (Rs. 9,219.40) by Rs. +1,230.60.",
+          "discrepancy_amount": 1230.6,
+          "supporting_evidence": [
+            "Billed Variable Charges: Rs. 10450.0",
+            "Calculated Base Slab Total: Rs. 9219.4",
+            "Discrepancy: Rs. 1230.6"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "CALC-SUM-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Net Payable Sum Discrepancy",
+          "description": "Total payable within due date on bill (Rs. 17,500.00) differs from sum of itemized components (Rs. 14,803.55). Difference: Rs. +2,696.45.",
+          "discrepancy_amount": 2696.45,
+          "supporting_evidence": [
+            "Expected sum: Rs. 14,803.55",
+            "Billed sum: Rs. 17,500.00",
+            "Difference: Rs. +2,696.45"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "TARIFF-OK",
+          "agent_source": "Tariff Investigation Agent",
+          "category": "No Significant Issue Detected",
+          "severity": "Info",
+          "title": "Tariff Category Consistent with Consumption",
+          "description": "Consumer is billed under A-1 Residential aligned with official NEPRA schedules.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Tariff: A-1 Residential",
+            "Source: NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "CONS-HIST-PEAK",
+          "agent_source": "Consumption Analysis Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "All-Time Consumption High",
+          "description": "Current consumption (380.0 units) exceeds the highest recorded consumption over the available historical window (historic peak: 360.0 units).",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current: 380.0 units",
+            "Historic Peak: 360.0 units",
+            "Historical Range: 290.0 - 360.0 units"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "recommended_next_steps": [
+        "Lodge an immediate billing dispute at your nearest K-Electric Customer Facilitation Center (IBC) with this report.",
+        "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
+        "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
+      ],
+      "nepra_complaint_eligible": true,
+      "limitations_and_disclaimer": "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
+    }
+  },
+  "REP-20261203-9E707C": {
+    "report_id": "REP-20261203-9E707C",
+    "saved_at": "2026-12-03T23:32:47.912983",
+    "report": {
+      "report_id": "REP-20261203-9E707C",
+      "created_at": "2026-12-03 23:32:47.912983",
+      "consumer_number": "0400012345678",
+      "provider": "K-Electric",
+      "billing_month": "October 2026",
+      "overall_category": "Verified Calculation Error",
+      "overall_confidence": 0.94,
+      "executive_summary": "Investigation for K-Electric consumer #0400012345678 (October 2026): Calculation discrepancies were mathematically detected on this bill. Units billed: 380.0 kWh across tariff category 'A-1 Residential'. Total amount payable within due date: PKR 17,500.00. Total potential quantifiable discrepancy identified: PKR 3,927.05.",
+      "total_potential_overcharge_pkr": 3927.05,
+      "calculation_audit": {
+        "meter_reading_verified": false,
+        "calculated_units": 350.0,
+        "billed_units": 380.0,
+        "unit_discrepancy": 30.0,
+        "expected_variable_charges": 9219.4,
+        "billed_variable_charges": 10450.0,
+        "variable_charges_discrepancy": 1230.6,
+        "expected_taxes": 2278.71,
+        "billed_taxes": 2606.75,
+        "taxes_discrepancy": 328.04,
+        "expected_total_payable": 14803.55,
+        "billed_total_payable": 17500.0,
+        "total_discrepancy": 2696.45,
+        "slab_breakdown": [
+          {
+            "slab_range": "Unprotected 1-100 units",
+            "units": 100.0,
+            "rate_per_unit": 16.48,
+            "cost": 1648.0
+          },
+          {
+            "slab_range": "Unprotected 101-200 units",
+            "units": 100.0,
+            "rate_per_unit": 22.95,
+            "cost": 2295.0
+          },
+          {
+            "slab_range": "Unprotected 201-300 units",
+            "units": 100.0,
+            "rate_per_unit": 27.14,
+            "cost": 2714.0
+          },
+          {
+            "slab_range": "Unprotected 301-400 units",
+            "units": 80.0,
+            "rate_per_unit": 32.03,
+            "cost": 2562.4
+          }
+        ],
+        "is_arithmetic_valid": false
+      },
+      "tariff_assessment": {
+        "tariff_category": "A-1 Residential",
+        "is_protected_eligible": false,
+        "current_status_protected": false,
+        "slab_jump_detected": false,
+        "reference_schedule": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)",
+        "applicable_base_rate_summary": "Protected: Rs. 3.95-10.06/unit | Unprotected: Rs. 16.48-42.72/unit | FC Surcharge: Rs. 3.23/unit",
+        "notes": "Partial history (5/6 months available): all under 200 units: False."
+      },
+      "consumption_analysis": {
+        "current_units": 380.0,
+        "previous_month_units": 345.0,
+        "mom_percentage_change": 10.14,
+        "historical_average_units": 331.0,
+        "historical_min_units": 290.0,
+        "historical_max_units": 360.0,
+        "consumption_surge_detected": false,
+        "explanation": "Consumption is 380.0 kWh. Previous month was 345.0 kWh (+10.1%). 12-month average is 331.0 kWh. Within expected variance."
+      },
+      "findings": [
+        {
+          "id": "CALC-METER-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Meter Reading Arithmetic Discrepancy",
+          "description": "Billed units (380.0 kWh) do not match the meter reading difference: Current (4870.0) - Previous (4520.0) = 350.0 kWh. Difference: +30.00 units.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current Reading: 4870.0",
+            "Previous Reading: 4520.0",
+            "Multiplier: 1.0",
+            "Formula: (Current - Previous) * Multiplier = 350.0",
+            "Billed: 380.0"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "CALC-VAR-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "Variable Energy Charges Variance",
+          "description": "Billed variable energy cost (Rs. 10,450.00) deviates from standard NEPRA slab calculation (Rs. 9,219.40) by Rs. +1,230.60.",
+          "discrepancy_amount": 1230.6,
+          "supporting_evidence": [
+            "Billed Variable Charges: Rs. 10450.0",
+            "Calculated Base Slab Total: Rs. 9219.4",
+            "Discrepancy: Rs. 1230.6"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "CALC-SUM-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Net Payable Sum Discrepancy",
+          "description": "Total payable within due date on bill (Rs. 17,500.00) differs from sum of itemized components (Rs. 14,803.55). Difference: Rs. +2,696.45.",
+          "discrepancy_amount": 2696.45,
+          "supporting_evidence": [
+            "Expected sum: Rs. 14,803.55",
+            "Billed sum: Rs. 17,500.00",
+            "Difference: Rs. +2,696.45"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "TARIFF-OK",
+          "agent_source": "Tariff Investigation Agent",
+          "category": "No Significant Issue Detected",
+          "severity": "Info",
+          "title": "Tariff Category Consistent with Consumption",
+          "description": "Consumer is billed under A-1 Residential aligned with official NEPRA schedules.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Tariff: A-1 Residential",
+            "Source: NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "CONS-HIST-PEAK",
+          "agent_source": "Consumption Analysis Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "All-Time Consumption High",
+          "description": "Current consumption (380.0 units) exceeds the highest recorded consumption over the available historical window (historic peak: 360.0 units).",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current: 380.0 units",
+            "Historic Peak: 360.0 units",
+            "Historical Range: 290.0 - 360.0 units"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "recommended_next_steps": [
+        "Lodge an immediate billing dispute at your nearest K-Electric Customer Facilitation Center (IBC) with this report.",
+        "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
+        "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
+      ],
+      "nepra_complaint_eligible": true,
+      "limitations_and_disclaimer": "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
+    }
+  },
+  "REP-20261204-11D43C": {
+    "report_id": "REP-20261204-11D43C",
+    "saved_at": "2026-12-04T00:18:39.647985",
+    "report": {
+      "report_id": "REP-20261204-11D43C",
+      "created_at": "2026-12-04 00:18:39.617425",
+      "consumer_number": "0400012345678",
+      "provider": "K-Electric",
+      "billing_month": "October 2026",
+      "overall_category": "Verified Calculation Error",
+      "overall_confidence": 0.94,
+      "executive_summary": "Investigation for K-Electric consumer #0400012345678 (October 2026): Calculation discrepancies were mathematically detected on this bill. Units billed: 380.0 kWh across tariff category 'A-1 Residential'. Total amount payable within due date: PKR 17,500.00. Total potential quantifiable discrepancy identified: PKR 3,927.05.",
+      "total_potential_overcharge_pkr": 3927.05,
+      "calculation_audit": {
+        "meter_reading_verified": false,
+        "calculated_units": 350.0,
+        "billed_units": 380.0,
+        "unit_discrepancy": 30.0,
+        "expected_variable_charges": 9219.4,
+        "billed_variable_charges": 10450.0,
+        "variable_charges_discrepancy": 1230.6,
+        "expected_taxes": 2278.71,
+        "billed_taxes": 2606.75,
+        "taxes_discrepancy": 328.04,
+        "expected_total_payable": 14803.55,
+        "billed_total_payable": 17500.0,
+        "total_discrepancy": 2696.45,
+        "slab_breakdown": [
+          {
+            "slab_range": "Unprotected 1-100 units",
+            "units": 100.0,
+            "rate_per_unit": 16.48,
+            "cost": 1648.0
+          },
+          {
+            "slab_range": "Unprotected 101-200 units",
+            "units": 100.0,
+            "rate_per_unit": 22.95,
+            "cost": 2295.0
+          },
+          {
+            "slab_range": "Unprotected 201-300 units",
+            "units": 100.0,
+            "rate_per_unit": 27.14,
+            "cost": 2714.0
+          },
+          {
+            "slab_range": "Unprotected 301-400 units",
+            "units": 80.0,
+            "rate_per_unit": 32.03,
+            "cost": 2562.4
+          }
+        ],
+        "is_arithmetic_valid": false
+      },
+      "tariff_assessment": {
+        "tariff_category": "A-1 Residential",
+        "is_protected_eligible": false,
+        "current_status_protected": false,
+        "slab_jump_detected": false,
+        "reference_schedule": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)",
+        "applicable_base_rate_summary": "Protected: Rs. 3.95-10.06/unit | Unprotected: Rs. 16.48-42.72/unit | FC Surcharge: Rs. 3.23/unit",
+        "notes": "Partial history (5/6 months available): all under 200 units: False."
+      },
+      "consumption_analysis": {
+        "current_units": 380.0,
+        "previous_month_units": 345.0,
+        "mom_percentage_change": 10.14,
+        "historical_average_units": 331.0,
+        "historical_min_units": 290.0,
+        "historical_max_units": 360.0,
+        "consumption_surge_detected": false,
+        "explanation": "Consumption is 380.0 kWh. Previous month was 345.0 kWh (+10.1%). 12-month average is 331.0 kWh. Within expected variance."
+      },
+      "findings": [
+        {
+          "id": "CALC-METER-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Meter Reading Arithmetic Discrepancy",
+          "description": "Billed units (380.0 kWh) do not match the meter reading difference: Current (4870.0) - Previous (4520.0) = 350.0 kWh. Difference: +30.00 units.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current Reading: 4870.0",
+            "Previous Reading: 4520.0",
+            "Multiplier: 1.0",
+            "Formula: (Current - Previous) * Multiplier = 350.0",
+            "Billed: 380.0"
+          ],
+          "confidence": 0.98
+        },
+        {
+          "id": "CALC-VAR-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "Variable Energy Charges Variance",
+          "description": "Billed variable energy cost (Rs. 10,450.00) deviates from standard NEPRA slab calculation (Rs. 9,219.40) by Rs. +1,230.60.",
+          "discrepancy_amount": 1230.6,
+          "supporting_evidence": [
+            "Billed Variable Charges: Rs. 10450.0",
+            "Calculated Base Slab Total: Rs. 9219.4",
+            "Discrepancy: Rs. 1230.6"
+          ],
+          "confidence": 0.9
+        },
+        {
+          "id": "CALC-SUM-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Verified Calculation Error",
+          "severity": "High",
+          "title": "Net Payable Sum Discrepancy",
+          "description": "Total payable within due date on bill (Rs. 17,500.00) differs from sum of itemized components (Rs. 14,803.55). Difference: Rs. +2,696.45.",
+          "discrepancy_amount": 2696.45,
+          "supporting_evidence": [
+            "Expected sum: Rs. 14,803.55",
+            "Billed sum: Rs. 17,500.00",
+            "Difference: Rs. +2,696.45"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "TARIFF-OK",
+          "agent_source": "Tariff Investigation Agent",
+          "category": "No Significant Issue Detected",
+          "severity": "Info",
+          "title": "Tariff Category Consistent with Consumption",
+          "description": "Consumer is billed under A-1 Residential aligned with official NEPRA schedules.",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Tariff: A-1 Residential",
+            "Source: NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "CONS-HIST-PEAK",
+          "agent_source": "Consumption Analysis Agent",
+          "category": "Potential Anomaly",
+          "severity": "Medium",
+          "title": "All-Time Consumption High",
+          "description": "Current consumption (380.0 units) exceeds the highest recorded consumption over the available historical window (historic peak: 360.0 units).",
+          "discrepancy_amount": null,
+          "supporting_evidence": [
+            "Current: 380.0 units",
+            "Historic Peak: 360.0 units",
+            "Historical Range: 290.0 - 360.0 units"
+          ],
+          "confidence": 0.9
+        }
+      ],
+      "recommended_next_steps": [
+        "Lodge an immediate billing dispute at your nearest K-Electric Customer Facilitation Center (IBC) with this report.",
+        "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
+        "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
+      ],
+      "nepra_complaint_eligible": true,
+      "limitations_and_disclaimer": "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
+    }
+  }
+}

@@ -1,0 +1,114 @@
+"""
+Pydantic models for BijliCheck Investigation Reports and Agent Findings
+"""
+
+from enum import Enum
+from typing import List, Optional, Dict, Any
+from pydantic import BaseModel, Field
+from datetime import datetime
+
+
+class FindingCategory(str, Enum):
+    VERIFIED_CALCULATION_ERROR = "Verified Calculation Error"
+    POTENTIAL_ANOMALY = "Potential Anomaly"
+    NO_SIGNIFICANT_ISSUE_DETECTED = "No Significant Issue Detected"
+    INSUFFICIENT_INFORMATION = "Insufficient Information"
+
+
+class FindingSeverity(str, Enum):
+    HIGH = "High"
+    MEDIUM = "Medium"
+    LOW = "Low"
+    INFO = "Info"
+
+
+class InvestigationFinding(BaseModel):
+    id: str = Field(..., description="Unique finding ID (e.g., F-01)")
+    agent_source: str = Field(..., description="Agent that produced this finding (e.g. Calculation Verification Agent)")
+    category: FindingCategory = Field(..., description="One of the 4 mandatory evaluation categories")
+    severity: FindingSeverity = Field(FindingSeverity.INFO, description="Impact severity")
+    title: str = Field(..., description="Short descriptive title of finding")
+    description: str = Field(..., description="Detailed explanation of the observation")
+    discrepancy_amount: Optional[float] = Field(None, description="Discrepancy in PKR if quantifiable")
+    supporting_evidence: List[str] = Field(default_factory=list, description="Formula, readings, or regulatory clauses")
+    confidence: float = Field(0.9, description="Confidence score 0.0 - 1.0")
+
+
+class SlabCalculationDetail(BaseModel):
+    slab_range: str = Field(..., description="E.g., '1 - 100 units'")
+    units: float = Field(..., description="Units in this slab")
+    rate_per_unit: float = Field(..., description="Tariff rate (PKR/unit)")
+    cost: float = Field(..., description="Units * rate (PKR)")
+
+
+class CalculationAuditResult(BaseModel):
+    meter_reading_verified: bool = Field(True, description="Whether current - previous reading equals units consumed")
+    calculated_units: float = Field(..., description="Current reading minus previous reading * multiplier")
+    billed_units: float = Field(..., description="Units billed on document")
+    unit_discrepancy: float = Field(0.0, description="Difference between calculated and billed units")
+    
+    expected_variable_charges: float = Field(..., description="Calculated base energy cost using official tariff")
+    billed_variable_charges: float = Field(..., description="Base energy cost on bill")
+    variable_charges_discrepancy: float = Field(0.0, description="Difference in variable cost")
+    
+    expected_taxes: float = Field(..., description="Recalculated taxes")
+    billed_taxes: float = Field(..., description="Taxes billed on document")
+    taxes_discrepancy: float = Field(0.0, description="Difference in taxes")
+    
+    expected_total_payable: float = Field(..., description="Expected net payable")
+    billed_total_payable: float = Field(..., description="Amount billed on document")
+    total_discrepancy: float = Field(0.0, description="Net difference in PKR")
+    
+    slab_breakdown: List[SlabCalculationDetail] = Field(default_factory=list, description="Itemized slab calculations")
+    is_arithmetic_valid: bool = Field(True, description="True if no math discrepancies found")
+
+
+class TariffAssessmentResult(BaseModel):
+    tariff_category: str = Field(..., description="Assigned tariff (e.g. A-1 Residential)")
+    is_protected_eligible: bool = Field(..., description="Based on historical units, should consumer be protected?")
+    current_status_protected: Optional[bool] = Field(None, description="Current status according to bill")
+    slab_jump_detected: bool = Field(False, description="Did units cross into a punitive tariff slab (e.g. 201+ or 301+)?")
+    reference_schedule: str = Field(..., description="Source reference (e.g. NEPRA Tariff Schedule SRO)")
+    applicable_base_rate_summary: str = Field(..., description="Summary of applicable rates")
+    notes: str = Field(..., description="Contextual analysis on tariff categorization")
+
+
+class ConsumptionAnalysisResult(BaseModel):
+    current_units: float = Field(..., description="Units in this bill")
+    previous_month_units: Optional[float] = Field(None, description="Units in immediately preceding month")
+    mom_percentage_change: Optional[float] = Field(None, description="Month-over-month % change")
+    historical_average_units: Optional[float] = Field(None, description="Average consumption over available months")
+    historical_min_units: Optional[float] = Field(None, description="Minimum units in history")
+    historical_max_units: Optional[float] = Field(None, description="Maximum units in history")
+    consumption_surge_detected: bool = Field(False, description="Whether units increased by > 30% without seasonal precedent")
+    explanation: str = Field(..., description="Context on weather, seasonality, and appliance usage")
+
+
+class InvestigationReport(BaseModel):
+    report_id: str = Field(..., description="Unique report identifier")
+    created_at: datetime = Field(default_factory=datetime.now)
+    consumer_number: str
+    provider: str
+    billing_month: str
+    
+    # Core Verdict
+    overall_category: FindingCategory = Field(..., description="Dominant classification")
+    overall_confidence: float = Field(..., description="Overall confidence (0.0 to 1.0)")
+    executive_summary: str = Field(..., description="Clear, plain-language summary for the consumer")
+    total_potential_overcharge_pkr: float = Field(0.0, description="Quantified discrepancy if any")
+    
+    # Sub-Agent Outputs
+    calculation_audit: CalculationAuditResult
+    tariff_assessment: TariffAssessmentResult
+    consumption_analysis: ConsumptionAnalysisResult
+    
+    # Detailed Findings
+    findings: List[InvestigationFinding] = Field(default_factory=list)
+    
+    # Actionable Consumer Guidance
+    recommended_next_steps: List[str] = Field(default_factory=list, description="Practical steps (NEPRA, DISCO dispute, meter test)")
+    nepra_complaint_eligible: bool = Field(False, description="Whether a formal dispute can be lodged with NEPRA")
+    limitations_and_disclaimer: str = Field(
+        "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. "
+        "It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
+    )

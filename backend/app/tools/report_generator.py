@@ -1,0 +1,139 @@
+"""
+Tool: generate_investigation_report
+Synthesizes sub-agent results and findings into a structured, validated InvestigationReport.
+Strictly adheres to the 4 mandatory evaluation categories:
+1. Verified Calculation Error
+2. Potential Anomaly
+3. No Significant Issue Detected
+4. Insufficient Information
+"""
+
+import uuid
+import logging
+from datetime import datetime
+from typing import List, Dict, Any
+from ..models.bill_schema import ExtractedBillData
+from ..models.investigation_schema import (
+    InvestigationReport,
+    InvestigationFinding,
+    CalculationAuditResult,
+    TariffAssessmentResult,
+    ConsumptionAnalysisResult,
+    FindingCategory,
+    FindingSeverity
+)
+
+logger = logging.getLogger("bijlicheck.tools.report")
+
+
+def generate_investigation_report(
+    bill: ExtractedBillData,
+    calculation_audit: CalculationAuditResult,
+    tariff_assessment: TariffAssessmentResult,
+    consumption_analysis: ConsumptionAnalysisResult,
+    all_findings: List[InvestigationFinding]
+) -> InvestigationReport:
+    """
+    Synthesizes findings into the final InvestigationReport with practical consumer guidance.
+    """
+    report_id = f"REP-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    logger.info("Generating report %s for bill %s", report_id, bill.consumer_number)
+
+    # Determine Overall Category:
+    # Hierarchy:
+    # 1. Any VERIFIED_CALCULATION_ERROR -> Verified Calculation Error
+    # 2. Any POTENTIAL_ANOMALY (high or medium severity) -> Potential Anomaly
+    # 3. Any INSUFFICIENT_INFORMATION -> Insufficient Information
+    # 4. Otherwise -> No Significant Issue Detected
+
+    has_calc_error = any(f.category == FindingCategory.VERIFIED_CALCULATION_ERROR for f in all_findings)
+    has_anomaly = any(f.category == FindingCategory.POTENTIAL_ANOMALY and f.severity in (FindingSeverity.HIGH, FindingSeverity.MEDIUM) for f in all_findings)
+    has_insufficient = any(f.category == FindingCategory.INSUFFICIENT_INFORMATION for f in all_findings)
+
+    total_discrepancy = 0.0
+    for f in all_findings:
+        if f.discrepancy_amount is not None:
+            total_discrepancy += f.discrepancy_amount
+
+    if has_calc_error:
+        overall_category = FindingCategory.VERIFIED_CALCULATION_ERROR
+        severity_summary = "Calculation discrepancies were mathematically detected on this bill."
+    elif has_anomaly:
+        overall_category = FindingCategory.POTENTIAL_ANOMALY
+        severity_summary = "Potential billing anomalies or tariff threshold crossings were identified for review."
+    elif has_insufficient and bill.extraction_confidence < 0.7:
+        overall_category = FindingCategory.INSUFFICIENT_INFORMATION
+        severity_summary = "Key bill sections could not be conclusively verified due to incomplete or low-contrast document data."
+    else:
+        overall_category = FindingCategory.NO_SIGNIFICANT_ISSUE_DETECTED
+        severity_summary = "No significant mathematical or tariff calculation issues were detected in this bill."
+
+    # Generate Executive Summary
+    summary_parts = [
+        f"Investigation for {bill.provider} consumer #{bill.consumer_number} ({bill.billing_month}):",
+        severity_summary,
+        f"Units billed: {bill.meter_reading.units_consumed} kWh across tariff category '{bill.tariff_category}'.",
+        f"Total amount payable within due date: PKR {bill.net_payable_within_due_date:,.2f}."
+    ]
+    
+    if tariff_assessment.slab_jump_detected:
+        summary_parts.append("Warning: Consumption crossed a critical tariff threshold, resulting in significantly higher marginal rates.")
+    if consumption_analysis.consumption_surge_detected:
+        summary_parts.append(f"Consumption increased notably ({consumption_analysis.mom_percentage_change:+0.1f}%) compared to the previous month.")
+    if total_discrepancy > 0:
+        summary_parts.append(f"Total potential quantifiable discrepancy identified: PKR {total_discrepancy:,.2f}.")
+
+    executive_summary = " ".join(summary_parts)
+
+    # Next steps recommendations
+    next_steps: List[str] = []
+    nepra_eligible = False
+
+    if overall_category == FindingCategory.VERIFIED_CALCULATION_ERROR:
+        nepra_eligible = True
+        next_steps.extend([
+            f"Lodge an immediate billing dispute at your nearest {bill.provider} Customer Facilitation Center (IBC) with this report.",
+            "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
+            "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
+        ])
+    elif overall_category == FindingCategory.POTENTIAL_ANOMALY:
+        if tariff_assessment.slab_jump_detected:
+            next_steps.append(
+                "Monitor daily meter dial readings. Keeping monthly consumption strictly under 200 units preserves Protected status (saving up to 60% on unit rates and avoiding 18% GST)."
+            )
+        if consumption_analysis.consumption_surge_detected:
+            next_steps.extend([
+                f"Verify your physical meter reading against the reading on this bill ({bill.meter_reading.current_reading}). If physical is lower, submit a photo to {bill.provider} 118 Helpline.",
+                "Conduct an appliance audit: check for faulty refrigerator thermostats, inverter AC compressor issues, or internal earth leakage."
+            ])
+        if bill.arrears > 0:
+            next_steps.append(
+                "Bring your previous paid bank receipt / banking app transaction ID to your DISCO IBC to get uncredited arrears removed."
+            )
+    else:
+        next_steps.extend([
+            "Your bill's mathematical calculations and tariff classifications align with current NEPRA regulations.",
+            "To keep electricity costs manageable, stagger heavy appliance use (irons, water pumps, washing machines) away from peak hours (6 PM - 10 PM)."
+        ])
+
+    # Calculate overall confidence
+    finding_confidences = [f.confidence for f in all_findings] if all_findings else [0.95]
+    avg_confidence = round(sum(finding_confidences) / len(finding_confidences), 2)
+    overall_confidence = min(bill.extraction_confidence, avg_confidence)
+
+    return InvestigationReport(
+        report_id=report_id,
+        consumer_number=bill.consumer_number,
+        provider=bill.provider,
+        billing_month=bill.billing_month,
+        overall_category=overall_category,
+        overall_confidence=overall_confidence,
+        executive_summary=executive_summary,
+        total_potential_overcharge_pkr=round(total_discrepancy, 2),
+        calculation_audit=calculation_audit,
+        tariff_assessment=tariff_assessment,
+        consumption_analysis=consumption_analysis,
+        findings=all_findings,
+        recommended_next_steps=next_steps,
+        nepra_complaint_eligible=nepra_eligible
+    )
