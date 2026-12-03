@@ -127,9 +127,18 @@ export interface ConsumptionAnalysisResult {
 export interface InvestigationReport {
   report_id: string;
   created_at: string;
+  consumer_name?: string;
   consumer_number: string;
+  reference_number?: string;
+  meter_number?: string;
+  sanctioned_load_kw?: number;
   provider: string;
   billing_month: string;
+  issue_date?: string;
+  due_date?: string;
+  net_payable_within_due_date?: number;
+  late_payment_surcharge?: number;
+  amount_payable_after_due_date?: number;
   overall_category: FindingCategory;
   overall_confidence: number;
   executive_summary: string;
@@ -138,6 +147,7 @@ export interface InvestigationReport {
   tariff_assessment: TariffAssessmentResult;
   consumption_analysis: ConsumptionAnalysisResult;
   findings: InvestigationFinding[];
+  bill_data?: ExtractedBillData;
   recommended_next_steps: string[];
   nepra_complaint_eligible: boolean;
   limitations_and_disclaimer: string;

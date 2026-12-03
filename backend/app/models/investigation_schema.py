@@ -6,6 +6,7 @@ from enum import Enum
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 from datetime import datetime
+from .bill_schema import ExtractedBillData
 
 
 class FindingCategory(str, Enum):
@@ -87,9 +88,18 @@ class ConsumptionAnalysisResult(BaseModel):
 class InvestigationReport(BaseModel):
     report_id: str = Field(..., description="Unique report identifier")
     created_at: datetime = Field(default_factory=datetime.now)
-    consumer_number: str
-    provider: str
-    billing_month: str
+    consumer_name: Optional[str] = Field(None, description="Consumer full name")
+    consumer_number: str = Field(..., description="Account or consumer number")
+    reference_number: Optional[str] = Field(None, description="Billing reference number")
+    meter_number: Optional[str] = Field(None, description="Physical meter serial number")
+    sanctioned_load_kw: Optional[float] = Field(None, description="Sanctioned connected load in kW")
+    provider: str = Field(..., description="Utility provider (K-Electric, LESCO, IESCO, etc.)")
+    billing_month: str = Field(..., description="Billing period / month")
+    issue_date: Optional[str] = Field(None, description="Bill issue date")
+    due_date: Optional[str] = Field(None, description="Payment due date")
+    net_payable_within_due_date: Optional[float] = Field(None, description="Net amount payable within due date")
+    late_payment_surcharge: Optional[float] = Field(None, description="Late payment surcharge amount")
+    amount_payable_after_due_date: Optional[float] = Field(None, description="Total amount payable after due date")
     
     # Core Verdict
     overall_category: FindingCategory = Field(..., description="Dominant classification")
@@ -104,6 +114,9 @@ class InvestigationReport(BaseModel):
     
     # Detailed Findings
     findings: List[InvestigationFinding] = Field(default_factory=list)
+    
+    # Complete extracted bill data for full audit transparency
+    bill_data: Optional[ExtractedBillData] = Field(None, description="Full extracted bill details")
     
     # Actionable Consumer Guidance
     recommended_next_steps: List[str] = Field(default_factory=list, description="Practical steps (NEPRA, DISCO dispute, meter test)")

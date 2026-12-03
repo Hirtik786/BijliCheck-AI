@@ -69,8 +69,9 @@ def generate_investigation_report(
         severity_summary = "No significant mathematical or tariff calculation issues were detected in this bill."
 
     # Generate Executive Summary
+    consumer_label = f"{bill.consumer_name} (Account #{bill.consumer_number})" if bill.consumer_name else f"{bill.provider} consumer #{bill.consumer_number}"
     summary_parts = [
-        f"Investigation for {bill.provider} consumer #{bill.consumer_number} ({bill.billing_month}):",
+        f"Investigation for {consumer_label} ({bill.billing_month}):",
         severity_summary,
         f"Units billed: {bill.meter_reading.units_consumed} kWh across tariff category '{bill.tariff_category}'.",
         f"Total amount payable within due date: PKR {bill.net_payable_within_due_date:,.2f}."
@@ -123,9 +124,18 @@ def generate_investigation_report(
 
     return InvestigationReport(
         report_id=report_id,
+        consumer_name=bill.consumer_name,
         consumer_number=bill.consumer_number,
+        reference_number=bill.reference_number,
+        meter_number=bill.meter_reading.meter_number,
+        sanctioned_load_kw=bill.sanctioned_load_kw,
         provider=bill.provider,
         billing_month=bill.billing_month,
+        issue_date=bill.issue_date,
+        due_date=bill.due_date,
+        net_payable_within_due_date=bill.net_payable_within_due_date,
+        late_payment_surcharge=bill.late_payment_surcharge,
+        amount_payable_after_due_date=bill.amount_payable_after_due_date,
         overall_category=overall_category,
         overall_confidence=overall_confidence,
         executive_summary=executive_summary,
@@ -134,6 +144,7 @@ def generate_investigation_report(
         tariff_assessment=tariff_assessment,
         consumption_analysis=consumption_analysis,
         findings=all_findings,
+        bill_data=bill,
         recommended_next_steps=next_steps,
         nepra_complaint_eligible=nepra_eligible
     )
