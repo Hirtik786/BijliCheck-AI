@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="100%" height="640" fill="none">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#081524"/>
+      <stop offset="50%" stop-color="#0B1F33"/>
+      <stop offset="100%" stop-color="#0D233A"/>
+    </linearGradient>
+
+    <!-- Card Gradients -->
+    <linearGradient id="cardBg1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#132B45" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0F243B" stop-opacity="0.95"/>
+    </linearGradient>
+
+    <linearGradient id="agentCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#163452"/>
+      <stop offset="100%" stop-color="#0F243B"/>
+    </linearGradient>
+
+    <linearGradient id="coordCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+
+    <!-- Glow & Shadow Filters -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+
+    <!-- Connector Gradients -->
+    <linearGradient id="connCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="connBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .title-text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 700; }
+    .label-text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 600; }
+    .body-text  { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 400; }
+    .code-text  { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+  </style>
+
+  <!-- Background Base -->
+  <rect width="1000" height="640" rx="16" fill="url(#archBg)" stroke="#1E3A8A" stroke-width="1.5"/>
+
+  <!-- Subtle Circuit Grid Lines -->
+  <g stroke="#1E293B" stroke-width="1" stroke-opacity="0.6">
+    <line x1="50" y1="90" x2="950" y2="90" stroke-dasharray="4 8"/>
+    <line x1="50" y1="580" x2="950" y2="580" stroke-dasharray="4 8"/>
+    <line x1="280" y1="90" x2="280" y2="580" stroke-dasharray="4 8"/>
+    <line x1="720" y1="90" x2="720" y2="580" stroke-dasharray="4 8"/>
+  </g>
+
+  <!-- Header Section -->
+  <g transform="translate(50, 45)">
+    <rect x="0" y="-18" width="32" height="32" rx="8" fill="#2563EB" fill-opacity="0.2" stroke="#38BDF8" stroke-width="1.5"/>
+    <path d="M15 -10 L10 -1 L16 -1 L14 8 L22 -2 L17 -2 Z" fill="#38BDF8" filter="url(#softGlow)"/>
+    <text x="42" y="5" fill="#F8FAFC" font-size="20" class="title-text">BijliCheck AI Agent Architecture</text>
+    <text x="42" y="24" fill="#94A3B8" font-size="12" class="body-text">Multi-Agent Deterministic Verification &amp; Multimodal NEPRA Auditing Engine</text>
+
+    <!-- DevFest Badge -->
+    <rect x="740" y="-12" width="160" height="26" rx="13" fill="#1E293B" stroke="#06B6D4" stroke-width="1"/>
+    <text x="820" y="5" fill="#38BDF8" font-size="11" text-anchor="middle" class="label-text">DevFest Pakistan 2026</text>
+  </g>
+
+  <!-- ==================== COLUMN 1: CLIENT & INPUT (X: 50..250) ==================== -->
+  <!-- Box: Bill Input -->
+  <g transform="translate(50, 115)" filter="url(#cardShadow)">
+    <rect width="200" height="100" rx="10" fill="url(#cardBg1)" stroke="#334155" stroke-width="1.2"/>
+    <circle cx="28" cy="30" r="14" fill="#1E3A8A" fill-opacity="0.5"/>
+    <text x="28" y="34" fill="#38BDF8" font-size="14" text-anchor="middle">📄</text>
+    <text x="52" y="26" fill="#F8FAFC" font-size="13" class="title-text">Consumer Bill Input</text>
+    <text x="52" y="42" fill="#94A3B8" font-size="11" class="body-text">PDF / Scanned Photo</text>
+    <line x1="16" y1="58" x2="184" y2="58" stroke="#1E293B" stroke-width="1"/>
+    <text x="20" y="74" fill="#38BDF8" font-size="10" class="code-text">• K-Electric, LESCO, IESCO</text>
+    <text x="20" y="88" fill="#38BDF8" font-size="10" class="code-text">• MEPCO, FESCO, GEPCO</text>
+  </g>
+
+  <!-- Arrow Input to Frontend -->
+  <path d="M 150 215 L 150 250" stroke="#06B6D4" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="146,248 150,256 154,248" fill="#06B6D4"/>
+
+  <!-- Box: Frontend (React 19 + 3D) -->
+  <g transform="translate(50, 258)" filter="url(#cardShadow)">
+    <rect width="200" height="150" rx="10" fill="url(#cardBg1)" stroke="#2563EB" stroke-width="1.5"/>
+    <rect x="0" y="0" width="200" height="28" rx="10" fill="#1E3A8A" fill-opacity="0.4"/>
+    <text x="16" y="19" fill="#60A5FA" font-size="12" class="title-text">React 19 Frontend</text>
+    <circle cx="180" cy="14" r="4" fill="#10B981"/>
+
+    <text x="16" y="48" fill="#F8FAFC" font-size="11" class="label-text">UI &amp; Interaction Stack</text>
+    <text x="16" y="66" fill="#94A3B8" font-size="10" class="body-text">• Vite + TypeScript + Tailwind v4</text>
+    <text x="16" y="82" fill="#94A3B8" font-size="10" class="body-text">• Three.js 3D Floating Meter</text>
+    <text x="16" y="98" fill="#94A3B8" font-size="10" class="body-text">• Real-time Audit Progress Stepper</text>
+    <text x="16" y="114" fill="#94A3B8" font-size="10" class="body-text">• Recharts Consumption Curve</text>
+    <text x="16" y="132" fill="#38BDF8" font-size="10" class="body-text">• Formal Dispute Generator</text>
+  </g>
+
+  <!-- Arrow Frontend to Coordinator -->
+  <path d="M 250 333 L 305 333" stroke="url(#connCyan)" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="303,329 313,333 303,337" fill="#06B6D4"/>
+  <text x="280" y="323" fill="#94A3B8" font-size="9" text-anchor="middle" class="code-text">POST /bill</text>
+
+  <!-- ==================== COLUMN 2: COORDINATOR & GATEWAY (X: 315..495) ==================== -->
+  <g transform="translate(315, 115)" filter="url(#cardShadow)">
+    <rect width="185" height="430" rx="12" fill="url(#coordCardBg)" stroke="#38BDF8" stroke-width="1.8"/>
+    <rect x="0" y="0" width="185" height="34" rx="12" fill="#1E3A8A" fill-opacity="0.6"/>
+    <text x="14" y="22" fill="#FFFFFF" font-size="13" class="title-text">FastAPI Orchestrator</text>
+
+    <!-- Coordinator Agent Box -->
+    <g transform="translate(12, 48)">
+      <rect width="161" height="120" rx="8" fill="#0B1F33" stroke="#2563EB" stroke-width="1.2"/>
+      <text x="10" y="20" fill="#38BDF8" font-size="11" class="label-text">Investigation Coordinator</text>
+      <text x="10" y="36" fill="#94A3B8" font-size="9" class="body-text">Orchestrates multi-agent swarm</text>
+      <line x1="8" y1="44" x2="153" y2="44" stroke="#1E293B" stroke-width="1"/>
+      <text x="10" y="60" fill="#E2E8F0" font-size="9" class="body-text">1. Submits bill to OCR / Vision</text>
+      <text x="10" y="76" fill="#E2E8F0" font-size="9" class="body-text">2. Dispatches tariff lookup</text>
+      <text x="10" y="92" fill="#E2E8F0" font-size="9" class="body-text">3. Triggers calculation audit</text>
+      <text x="10" y="108" fill="#E2E8F0" font-size="9" class="body-text">4. Reconciles &amp; issues verdict</text>
+    </g>
+
+    <!-- Standardized Verdict Arbiter -->
+    <g transform="translate(12, 180)">
+      <rect width="161" height="120" rx="8" fill="#0B1F33" stroke="#334155" stroke-width="1"/>
+      <text x="10" y="18" fill="#38BDF8" font-size="11" class="label-text">Standardized Verdicts</text>
+      <rect x="10" y="26" width="141" height="18" rx="4" fill="#065F46" fill-opacity="0.4"/>
+      <text x="14" y="38" fill="#34D399" font-size="8.5" class="label-text">✓ Verified – No Calculation Error</text>
+
+      <rect x="10" y="48" width="141" height="18" rx="4" fill="#854D0E" fill-opacity="0.4"/>
+      <text x="14" y="60" fill="#FBBF24" font-size="8.5" class="label-text">⚠ Possible Discrepancy</text>
+
+      <rect x="10" y="70" width="141" height="18" rx="4" fill="#991B1B" fill-opacity="0.4"/>
+      <text x="14" y="82" fill="#F87171" font-size="8.5" class="label-text">✗ Confirmed Calculation Error</text>
+
+      <rect x="10" y="92" width="141" height="18" rx="4" fill="#374151" fill-opacity="0.6"/>
+      <text x="14" y="104" fill="#93C5FD" font-size="8.5" class="label-text">ℹ Needs Tariff Verification</text>
+    </g>
+
+    <!-- Anomaly Tools Invoker -->
+    <g transform="translate(12, 312)">
+      <rect width="161" height="98" rx="8" fill="#0B1F33" stroke="#06B6D4" stroke-width="1"/>
+      <text x="10" y="18" fill="#06B6D4" font-size="10.5" class="label-text">Deterministic Tools</text>
+      <text x="10" y="34" fill="#94A3B8" font-size="8.5" class="code-text">• identify_unusual_charges</text>
+      <text x="10" y="48" fill="#94A3B8" font-size="8.5" class="code-text">• calculate_bill_breakdown</text>
+      <text x="10" y="62" fill="#94A3B8" font-size="8.5" class="code-text">• parse_k_electric_pdf</text>
+      <text x="10" y="76" fill="#94A3B8" font-size="8.5" class="code-text">• verify_slab_progression</text>
+      <text x="10" y="90" fill="#94A3B8" font-size="8.5" class="code-text">• compute_taxes_and_duties</text>
+    </g>
+  </g>
+
+  <!-- Connectors from Coordinator to 4 Specialized Subagents -->
+  <path d="M 500 220 L 555 160" stroke="#06B6D4" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="550,158 559,157 554,165" fill="#06B6D4"/>
+
+  <path d="M 500 250 L 555 240" stroke="#06B6D4" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="548,236 558,239 550,244" fill="#06B6D4"/>
+
+  <path d="M 500 320 L 555 320" stroke="#06B6D4" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="548,316 558,320 548,324" fill="#06B6D4"/>
+
+  <path d="M 500 380 L 555 400" stroke="#06B6D4" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="548,396 558,401 549,404" fill="#06B6D4"/>
+
+  <!-- ==================== COLUMN 3: THE 4 SPECIALIZED AGENTS (X: 560..760) ==================== -->
+
+  <!-- Agent 1: Extraction Agent -->
+  <g transform="translate(560, 115)" filter="url(#cardShadow)">
+    <rect width="200" height="74" rx="8" fill="url(#agentCardBg)" stroke="#38BDF8" stroke-width="1.2"/>
+    <circle cx="20" cy="20" r="10" fill="#0284C7" fill-opacity="0.3"/>
+    <text x="20" y="24" fill="#38BDF8" font-size="11" text-anchor="middle" class="label-text">1</text>
+    <text x="36" y="20" fill="#F8FAFC" font-size="11" class="title-text">ExtractionAgent</text>
+    <text x="36" y="34" fill="#38BDF8" font-size="9" class="body-text">Gemini 2.5 Flash + Regex OCR</text>
+    <text x="12" y="52" fill="#94A3B8" font-size="8.5" class="body-text">Extracts readings, account #, dates,</text>
+    <text x="12" y="65" fill="#94A3B8" font-size="8.5" class="body-text">tariff code, and itemized surcharges</text>
+  </g>
+
+  <!-- Agent 2: Calculation Agent -->
+  <g transform="translate(560, 198)" filter="url(#cardShadow)">
+    <rect width="200" height="74" rx="8" fill="url(#agentCardBg)" stroke="#10B981" stroke-width="1.2"/>
+    <circle cx="20" cy="20" r="10" fill="#059669" fill-opacity="0.3"/>
+    <text x="20" y="24" fill="#34D399" font-size="11" text-anchor="middle" class="label-text">2</text>
+    <text x="36" y="20" fill="#F8FAFC" font-size="11" class="title-text">CalculationAgent</text>
+    <text x="36" y="34" fill="#34D399" font-size="9" class="body-text">Deterministic Math Engine</text>
+    <text x="12" y="52" fill="#94A3B8" font-size="8.5" class="body-text">Current - Previous dial verification,</text>
+    <text x="12" y="65" fill="#94A3B8" font-size="8.5" class="body-text">slab calculations, GST, ED, FPA, TR</text>
+  </g>
+
+  <!-- Agent 3: Tariff Agent -->
+  <g transform="translate(560, 281)" filter="url(#cardShadow)">
+    <rect width="200" height="74" rx="8" fill="url(#agentCardBg)" stroke="#F59E0B" stroke-width="1.2"/>
+    <circle cx="20" cy="20" r="10" fill="#D97706" fill-opacity="0.3"/>
+    <text x="20" y="24" fill="#FBBF24" font-size="11" text-anchor="middle" class="label-text">3</text>
+    <text x="36" y="20" fill="#F8FAFC" font-size="11" class="title-text">TariffAgent</text>
+    <text x="36" y="34" fill="#FBBF24" font-size="9" class="body-text">NEPRA SRO Schedule Matcher</text>
+    <text x="12" y="52" fill="#94A3B8" font-size="8.5" class="body-text">Protected / Unprotected categorization,</text>
+    <text x="12" y="65" fill="#94A3B8" font-size="8.5" class="body-text">200 kWh cliff detection &amp; SRO rates</text>
+  </g>
+
+  <!-- Agent 4: Consumption Agent -->
+  <g transform="translate(560, 364)" filter="url(#cardShadow)">
+    <rect width="200" height="74" rx="8" fill="url(#agentCardBg)" stroke="#818CF8" stroke-width="1.2"/>
+    <circle cx="20" cy="20" r="10" fill="#4F46E5" fill-opacity="0.3"/>
+    <text x="20" y="24" fill="#A5B4FC" font-size="11" text-anchor="middle" class="label-text">4</text>
+    <text x="36" y="20" fill="#F8FAFC" font-size="11" class="title-text">ConsumptionAgent</text>
+    <text x="36" y="34" fill="#A5B4FC" font-size="9" class="body-text">Historical Trend Profiler</text>
+    <text x="12" y="52" fill="#94A3B8" font-size="8.5" class="body-text">13-month historical trend analysis,</text>
+    <text x="12" y="65" fill="#94A3B8" font-size="8.5" class="body-text">abnormal spikes &amp; MDI anomalies</text>
+  </g>
+
+  <!-- Connectors from Subagents to Data Store & Verification DB -->
+  <path d="M 760 152 L 810 180" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <path d="M 760 235 L 810 220" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <path d="M 760 318 L 810 250" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <path d="M 760 401 L 810 370" stroke="#06B6D4" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+  <!-- ==================== COLUMN 4: DATA / KNOWLEDGE / STORAGE (X: 815..950) ==================== -->
+  <!-- Box: NEPRA Statutory DB -->
+  <g transform="translate(815, 115)" filter="url(#cardShadow)">
+    <rect width="135" height="150" rx="10" fill="url(#cardBg1)" stroke="#06B6D4" stroke-width="1.2"/>
+    <text x="12" y="22" fill="#06B6D4" font-size="11" class="title-text">NEPRA Gazette</text>
+    <text x="12" y="36" fill="#94A3B8" font-size="9" class="body-text">Statutory Database</text>
+    <line x1="12" y1="44" x2="123" y2="44" stroke="#1E293B" stroke-width="1"/>
+    <text x="12" y="60" fill="#E2E8F0" font-size="8.5" class="code-text">• Tariff SROs</text>
+    <text x="12" y="74" fill="#E2E8F0" font-size="8.5" class="code-text">• Slab Schedules</text>
+    <text x="12" y="88" fill="#E2E8F0" font-size="8.5" class="code-text">• FPA Determinations</text>
+    <text x="12" y="102" fill="#E2E8F0" font-size="8.5" class="code-text">• GST &amp; ED Rules</text>
+    <text x="12" y="116" fill="#E2E8F0" font-size="8.5" class="code-text">• TR Surcharges</text>
+    <text x="12" y="132" fill="#38BDF8" font-size="8" class="label-text">Official Tariff Book</text>
+  </g>
+
+  <!-- Box: Firestore / Local Store -->
+  <g transform="translate(815, 280)" filter="url(#cardShadow)">
+    <rect width="135" height="120" rx="10" fill="url(#cardBg1)" stroke="#334155" stroke-width="1.2"/>
+    <text x="12" y="22" fill="#F8FAFC" font-size="11" class="title-text">Audit Persistence</text>
+    <text x="12" y="36" fill="#94A3B8" font-size="9" class="body-text">Dual Storage Mode</text>
+    <line x1="12" y1="44" x2="123" y2="44" stroke="#1E293B" stroke-width="1"/>
+    <text x="12" y="62" fill="#38BDF8" font-size="8.5" class="code-text">• Cloud Firestore</text>
+    <text x="12" y="78" fill="#94A3B8" font-size="8.5" class="body-text">  (Production GCP)</text>
+    <text x="12" y="94" fill="#38BDF8" font-size="8.5" class="code-text">• Local JSON Store</text>
+    <text x="12" y="108" fill="#94A3B8" font-size="8.5" class="body-text">  (Zero-config local)</text>
+  </g>
+
+  <!-- Box: Audit Report & Dispute Artifacts -->
+  <g transform="translate(815, 415)" filter="url(#cardShadow)">
+    <rect width="135" height="130" rx="10" fill="url(#cardBg1)" stroke="#10B981" stroke-width="1.2"/>
+    <text x="12" y="22" fill="#34D399" font-size="11" class="title-text">Audited Outputs</text>
+    <line x1="12" y1="32" x2="123" y2="32" stroke="#1E293B" stroke-width="1"/>
+    <text x="12" y="50" fill="#E2E8F0" font-size="8.5" class="label-text">📊 Audit Dashboard</text>
+    <text x="12" y="66" fill="#94A3B8" font-size="8" class="body-text">Itemized Math Breakdown</text>
+    <text x="12" y="82" fill="#E2E8F0" font-size="8.5" class="label-text">⚖ Dispute Letter</text>
+    <text x="12" y="98" fill="#94A3B8" font-size="8" class="body-text">NEPRA Complaint Text</text>
+    <text x="12" y="114" fill="#E2E8F0" font-size="8.5" class="label-text">💾 JSON / PDF Audit</text>
+  </g>
+
+  <!-- ==================== BOTTOM BANNER: KEY GUARANTEES ==================== -->
+  <g transform="translate(50, 560)">
+    <rect width="900" height="42" rx="8" fill="#0B1F33" stroke="#1E293B" stroke-width="1"/>
+    <text x="30" y="26" fill="#38BDF8" font-size="11" class="label-text">Deterministic Guarantees:</text>
+    <text x="210" y="26" fill="#94A3B8" font-size="10" class="body-text">1. Strict Dial Math: (Current - Previous) verified</text>
+    <text x="490" y="26" fill="#94A3B8" font-size="10" class="body-text">2. Zero Hallucination: Rates locked to NEPRA SROs</text>
+    <text x="760" y="26" fill="#34D399" font-size="10" class="label-text">3. 100% Auditable Calculations</text>
+  </g>
+</svg>

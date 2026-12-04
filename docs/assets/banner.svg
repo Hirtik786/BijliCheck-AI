@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="auto">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071320" />
+      <stop offset="50%" stop-color="#0B1F33" />
+      <stop offset="100%" stop-color="#0d263f" />
+    </linearGradient>
+    
+    <linearGradient id="electric-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+
+    <linearGradient id="text-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="40%" stop-color="#F8FAFC" />
+      <stop offset="80%" stop-color="#BAE6FD" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+
+    <linearGradient id="meter-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+
+    <linearGradient id="glow-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.2" />
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background Base -->
+  <rect width="1200" height="420" rx="16" fill="url(#bg-grad)" />
+
+  <!-- Subtle Circuit Grid Pattern -->
+  <g opacity="0.12" stroke="#38BDF8" stroke-width="1" fill="none">
+    <path d="M 0,60 L 1200,60 M 0,120 L 1200,120 M 0,180 L 1200,180 M 0,240 L 1200,240 M 0,300 L 1200,300 M 0,360 L 1200,360" />
+    <path d="M 120,0 L 120,420 M 240,0 L 240,420 M 360,0 L 360,420 M 480,0 L 480,420 M 600,0 L 600,420 M 720,0 L 720,420 M 840,0 L 840,420 M 960,0 L 960,420 M 1080,0 L 1080,420" />
+  </g>
+
+  <!-- Glowing Energy Ambient Orbs -->
+  <circle cx="150" cy="80" r="140" fill="#2563EB" opacity="0.18" filter="url(#soft-glow)" />
+  <circle cx="1020" cy="220" r="160" fill="#06B6D4" opacity="0.16" filter="url(#soft-glow)" />
+  <circle cx="600" cy="400" r="180" fill="#0284C7" opacity="0.12" filter="url(#soft-glow)" />
+
+  <!-- Flowing Circuit Traces -->
+  <g stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.6" filter="url(#glow)">
+    <path d="M 40,210 L 180,210 L 220,170 L 360,170" />
+    <path d="M 80,310 L 200,310 L 250,360 L 420,360" />
+    <path d="M 820,80 L 940,80 L 980,120 L 1140,120" />
+    <path d="M 780,340 L 880,340 L 920,300 L 1120,300" />
+    <!-- Node Connectors -->
+    <circle cx="180" cy="210" r="4" fill="#38BDF8" />
+    <circle cx="360" cy="170" r="4" fill="#38BDF8" />
+    <circle cx="200" cy="310" r="4" fill="#38BDF8" />
+    <circle cx="940" cy="80" r="4" fill="#38BDF8" />
+    <circle cx="920" cy="300" r="4" fill="#38BDF8" />
+  </g>
+
+  <g stroke="#2563EB" stroke-width="1.5" fill="none" opacity="0.4">
+    <path d="M 60,140 L 140,140 L 170,110 L 290,110" />
+    <path d="M 880,380 L 960,380 L 1000,340 L 1160,340" />
+  </g>
+
+  <!-- Left Floating Holographic Electricity Meter Illustration -->
+  <g transform="translate(940, 110)">
+    <!-- Meter Box Shadow & Base -->
+    <rect x="-10" y="-10" width="180" height="220" rx="20" fill="#030A14" opacity="0.6" />
+    <rect x="0" y="0" width="160" height="200" rx="16" fill="url(#meter-grad)" stroke="#06B6D4" stroke-width="2" filter="url(#glow)" />
+    
+    <!-- Meter Glass Dial Window -->
+    <rect x="18" y="24" width="124" height="64" rx="8" fill="#05121F" stroke="#2563EB" stroke-width="1.5" />
+    <text x="32" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace" font-size="20" font-weight="900" fill="#38BDF8" letter-spacing="4">0218.0</text>
+    <text x="108" y="78" font-family="sans-serif" font-size="9" font-weight="700" fill="#94A3B8">kWh</text>
+    
+    <!-- Status LED Diodes -->
+    <circle cx="32" cy="110" r="5" fill="#10B981" filter="url(#glow)" />
+    <text x="44" y="113" font-family="sans-serif" font-size="9" font-weight="600" fill="#A7F3D0">NORMAL</text>
+    
+    <circle cx="32" cy="130" r="5" fill="#06B6D4" filter="url(#glow)" />
+    <text x="44" y="133" font-family="sans-serif" font-size="9" font-weight="600" fill="#BAE6FD">NEPRA OK</text>
+    
+    <circle cx="32" cy="150" r="5" fill="#F59E0B" />
+    <text x="44" y="153" font-family="sans-serif" font-size="9" font-weight="600" fill="#FDE68A">218U CLIFF</text>
+    
+    <!-- Meter Terminal Connectors -->
+    <rect x="40" y="184" width="20" height="18" rx="4" fill="#334155" />
+    <rect x="70" y="184" width="20" height="18" rx="4" fill="#334155" />
+    <rect x="100" y="184" width="20" height="18" rx="4" fill="#334155" />
+    
+    <!-- Energy Flow Pulses from meter -->
+    <path d="M 80,202 L 80,240 L -40,240" stroke="#06B6D4" stroke-width="2" stroke-dasharray="4,4" fill="none" opacity="0.8" />
+  </g>
+
+  <!-- Main Content Layout (Left / Center) -->
+  <g transform="translate(90, 0)">
+    
+    <!-- Top Pill Badge: DevFest Pakistan 2026 -->
+    <g transform="translate(0, 58)">
+      <rect x="0" y="0" width="370" height="32" rx="16" fill="#0C2A4A" stroke="#0284C7" stroke-width="1.2" />
+      <circle cx="16" cy="16" r="5" fill="#10B981" filter="url(#glow)" />
+      <text x="30" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#E0F2FE" letter-spacing="0.5">
+        DEVFEST PAKISTAN 2026 &bull; AGENTS OF CHANGE
+      </text>
+    </g>
+
+    <!-- Main Title: BijliCheck AI Agent -->
+    <g transform="translate(0, 150)">
+      <!-- Lightning Bolt Icon inside Badge -->
+      <g transform="translate(0, -42)">
+        <rect x="0" y="0" width="48" height="48" rx="12" fill="url(#electric-cyan)" filter="url(#glow)" />
+        <path d="M 26,10 L 16,26 L 24,26 L 22,38 L 32,22 L 24,22 Z" fill="#FFFFFF" />
+      </g>
+      
+      <text x="64" y="-7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="900" fill="url(#text-grad)" letter-spacing="-1">
+        BijliCheck
+      </text>
+      <text x="315" y="-7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="300" fill="#38BDF8">
+        AI Agent
+      </text>
+    </g>
+
+    <!-- Tagline -->
+    <text x="0" y="196" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="600" fill="#BAE6FD" letter-spacing="0.2">
+      Understand Your Bill. Detect Discrepancies. Take Control.
+    </text>
+
+    <!-- Mission Description -->
+    <text x="0" y="234" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#94A3B8">
+      Autonomous multi-agent electricity bill investigation system for Pakistani utility consumers (K-Electric, LESCO, IESCO).
+    </text>
+    <text x="0" y="256" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#94A3B8">
+      Audits meter arithmetic, verifies official NEPRA tariff gazettes, detects overcharges, and generates dispute actions.
+    </text>
+
+    <!-- Feature Tags Row -->
+    <g transform="translate(0, 296)">
+      <!-- Tag 1 -->
+      <rect x="0" y="0" width="170" height="34" rx="8" fill="#082138" stroke="#1E4976" stroke-width="1" />
+      <text x="14" y="22" font-family="sans-serif" font-size="12" font-weight="600" fill="#E0F2FE">⚡ 5 Specialized Agents</text>
+
+      <!-- Tag 2 -->
+      <rect x="182" y="0" width="195" height="34" rx="8" fill="#082138" stroke="#1E4976" stroke-width="1" />
+      <text x="196" y="22" font-family="sans-serif" font-size="12" font-weight="600" fill="#E0F2FE">🏛️ Official NEPRA Tariffs</text>
+
+      <!-- Tag 3 -->
+      <rect x="389" y="0" width="190" height="34" rx="8" fill="#082138" stroke="#1E4976" stroke-width="1" />
+      <text x="403" y="22" font-family="sans-serif" font-size="12" font-weight="600" fill="#E0F2FE">🔍 4-Verdict Audit System</text>
+
+      <!-- Tag 4 -->
+      <rect x="591" y="0" width="180" height="34" rx="8" fill="#082138" stroke="#1E4976" stroke-width="1" />
+      <text x="605" y="22" font-family="sans-serif" font-size="12" font-weight="600" fill="#E0F2FE">📄 Multimodal Gemini OCR</text>
+    </g>
+
+    <!-- Bottom Footer Meta -->
+    <g transform="translate(0, 368)">
+      <circle cx="4" cy="4" r="4" fill="#06B6D4" />
+      <text x="16" y="8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace" font-size="11" font-weight="500" fill="#64748B">
+        STACK: Python 3.12 &bull; FastAPI &bull; Google Cloud Vertex AI &bull; Gemini 2.5 Flash &bull; React 19 &bull; Vite &bull; Tailwind CSS
+      </text>
+    </g>
+  </g>
+
+  <!-- Glowing Border Accent on Top -->
+  <rect x="0" y="0" width="1200" height="3" fill="url(#electric-cyan)" filter="url(#glow)" />
+</svg>

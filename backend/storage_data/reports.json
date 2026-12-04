@@ -7277,5 +7277,315 @@
       "nepra_complaint_eligible": false,
       "limitations_and_disclaimer": "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
     }
+  },
+  "REP-20261204-F311F3": {
+    "report_id": "REP-20261204-F311F3",
+    "saved_at": "2026-12-04T17:59:18.721471",
+    "report": {
+      "report_id": "REP-20261204-F311F3",
+      "created_at": "2026-12-04 17:59:18.721471",
+      "consumer_name": "Tariq Mehmood",
+      "consumer_number": "0400012345678",
+      "reference_number": "04-1234-5678901",
+      "meter_number": "KE-982143",
+      "sanctioned_load_kw": null,
+      "provider": "K-Electric",
+      "billing_month": "October 2026",
+      "issue_date": "2026-10-05",
+      "due_date": "2026-10-19",
+      "net_payable_within_due_date": 17500.0,
+      "late_payment_surcharge": 1750.0,
+      "amount_payable_after_due_date": 19250.0,
+      "late_payment_surcharge_5pct": 875.0,
+      "amount_payable_with_5pct_lps": 18375.0,
+      "grace_period_due_date": "20-Oct-26 - 22-Oct-26",
+      "late_payment_surcharge_10pct": 1750.0,
+      "amount_payable_with_10pct_lps": 19250.0,
+      "overall_category": "Confirmed Calculation Error",
+      "overall_confidence": 0.95,
+      "executive_summary": "Investigation for Tariq Mehmood (Account #0400012345678) (October 2026): Calculation discrepancies were mathematically demonstrated on this bill. Units billed: 380.0 kWh across tariff category 'A-1 Residential'. Total amount payable within due date: PKR 17,500.00. Total confirmed mathematical overcharge: PKR 1,465.85.",
+      "total_potential_overcharge_pkr": 1465.85,
+      "calculation_audit": {
+        "meter_reading_verified": false,
+        "calculated_units": 350.0,
+        "billed_units": 380.0,
+        "unit_discrepancy": 30.0,
+        "expected_variable_charges": 14877.0,
+        "billed_variable_charges": 10450.0,
+        "variable_charges_discrepancy": -4427.0,
+        "expected_taxes": 2739.61,
+        "billed_taxes": 2606.75,
+        "taxes_discrepancy": -132.86,
+        "expected_total_payable": 16034.15,
+        "billed_total_payable": 17500.0,
+        "total_discrepancy": 1465.85,
+        "slab_breakdown": [
+          {
+            "slab_range": "Variable Upto 400 Units",
+            "units": 380.0,
+            "rate_per_unit": 39.15,
+            "cost": 14877.0
+          }
+        ],
+        "is_arithmetic_valid": false
+      },
+      "tariff_assessment": {
+        "tariff_category": "A-1 Residential",
+        "is_protected_eligible": false,
+        "current_status_protected": false,
+        "slab_jump_detected": false,
+        "reference_schedule": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications 2024-2026)",
+        "applicable_base_rate_summary": "Protected: PKR 3.95-10.06/unit | Unprotected: PKR 23.59-48.84/unit | FC Surcharge: PKR 3.23/unit",
+        "notes": "Consumer exceeded 200 units in month(s) [1, 2, 3, 4, 5, 6] of preceding 6-month window."
+      },
+      "consumption_analysis": {
+        "current_units": 380.0,
+        "previous_month_units": 380.0,
+        "mom_percentage_change": 0.0,
+        "historical_average_units": 286.15,
+        "historical_min_units": 210.0,
+        "historical_max_units": 380.0,
+        "consumption_surge_detected": false,
+        "explanation": "Consumption for this cycle (380 units) compares to an average of 286 units over 13 documented months. Usage follows standard seasonal variation."
+      },
+      "findings": [
+        {
+          "id": "CALC-METER-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Confirmed Calculation Error",
+          "severity": "High",
+          "title": "Meter Reading Arithmetic Discrepancy",
+          "description": "Billed units (380 kWh) do not match the meter reading difference: Current (4,870) - Previous (4,520) * Multiplier (1.0) = 350 kWh. Overbilled by +30.0 units.",
+          "discrepancy_amount": null,
+          "original_bill_value": "380 kWh",
+          "independently_calculated_value": "350 kWh",
+          "difference": "+30.0 kWh",
+          "calculation_steps": "(4870.0 - 4520.0) * 1.0 = 350.0 kWh",
+          "bill_evidence": "Previous Dial: 4520.0, Current Dial: 4870.0, Billed Units: 380.0",
+          "tariff_rule": "NEPRA Consumer Service Manual (CSM) Chapter 4: Meter Reading & Billing Integrity",
+          "recommended_action": "Submit meter reading photo to customer facilitation center and request bill revision for overbilled units.",
+          "supporting_evidence": [
+            "Current Reading: 4870.0",
+            "Previous Reading: 4520.0",
+            "Multiplier: 1.0",
+            "Formula: (Current - Previous) * Multiplier = 350.0",
+            "Billed: 380.0"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "CALC-VAR-DISCREPANCY",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Possible Discrepancy",
+          "severity": "Medium",
+          "title": "Variable Energy Charges Variance",
+          "description": "Billed variable energy cost (PKR 10,450.00) differs from standard reference schedule (PKR 14,877.00) by PKR -4,427.00.",
+          "discrepancy_amount": 4427.0,
+          "original_bill_value": "PKR 10,450.00",
+          "independently_calculated_value": "PKR 14,877.00",
+          "difference": "PKR -4,427.00",
+          "calculation_steps": "Expected: 380.0 units @ schedule rates = PKR 14,877.00",
+          "bill_evidence": "Variable Charges line: PKR 10,450.00",
+          "tariff_rule": "NEPRA Tariff Schedule (A-1 Residential)",
+          "recommended_action": "Verify if a special gazette notification or quarterly adjustment was applied to base rates for this month.",
+          "supporting_evidence": [
+            "Billed Variable Charges: PKR 10450.0",
+            "Calculated Base Slab Total: PKR 14877.0",
+            "Variance: PKR -4427.0"
+          ],
+          "confidence": 0.88
+        },
+        {
+          "id": "CALC-SUM-01",
+          "agent_source": "Calculation Verification Agent",
+          "category": "Confirmed Calculation Error",
+          "severity": "High",
+          "title": "Net Payable Arithmetic Sum Error",
+          "description": "Total payable within due date on bill (PKR 17,500.00) differs from the mathematical sum of itemized charges and taxes (PKR 16,034.15). Discrepancy: PKR +1,465.85.",
+          "discrepancy_amount": 1465.85,
+          "original_bill_value": "PKR 17,500.00",
+          "independently_calculated_value": "PKR 16,034.15",
+          "difference": "PKR +1,465.85",
+          "calculation_steps": "Billed (17,500.00) - Component Sum (16,034.15) = PKR +1,465.85",
+          "bill_evidence": "Itemized components sum to PKR 16,034.15 but total printed is PKR 17,500.00",
+          "tariff_rule": "NEPRA CSM Chapter 4: Consumer Billing Arithmetic Accuracy",
+          "recommended_action": "Lodge an immediate calculation correction dispute with your DISCO billing office.",
+          "supporting_evidence": [
+            "Itemized components sum: PKR 16,034.15",
+            "Billed net payable: PKR 17,500.00",
+            "Arithmetic Discrepancy: PKR +1,465.85"
+          ],
+          "confidence": 0.99
+        },
+        {
+          "id": "TARIFF-OK",
+          "agent_source": "Tariff Investigation Agent",
+          "category": "Verified \u2013 No Calculation Error",
+          "severity": "Info",
+          "title": "Tariff Category Consistent with Consumption",
+          "description": "Consumer is billed under A-1 Residential aligned with official NEPRA schedules.",
+          "discrepancy_amount": 0.0,
+          "original_bill_value": "A-1 Residential",
+          "independently_calculated_value": "A-1 Residential",
+          "difference": "None",
+          "calculation_steps": "Tariff category mapped to NEPRA gazetted schedule for active billing month.",
+          "bill_evidence": "Tariff: A-1 Residential",
+          "tariff_rule": "NEPRA Tariff Determination for K-Electric",
+          "recommended_action": "No action required. Tariff category classification is appropriate.",
+          "supporting_evidence": [
+            "Tariff: A-1 Residential",
+            "Source: NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications 2024-2026)"
+          ],
+          "confidence": 0.95
+        },
+        {
+          "id": "CONS-NORMAL",
+          "agent_source": "Consumption Analysis Agent",
+          "category": "Verified \u2013 No Calculation Error",
+          "severity": "Info",
+          "title": "Consistent Consumption Pattern",
+          "description": "Consumption of 380 kWh is within normal range of historical baseline (average: 286 kWh; min: 210 kWh, max: 380 kWh).",
+          "discrepancy_amount": 0.0,
+          "original_bill_value": "380 kWh",
+          "independently_calculated_value": "286 kWh (Historical Avg)",
+          "difference": "+94 kWh vs average",
+          "calculation_steps": "Consumption compared against 13 historical months.",
+          "bill_evidence": "Usage History Chart",
+          "tariff_rule": "NEPRA CSM Chapter 4",
+          "recommended_action": "No action required. Usage is consistent with seasonal expectations.",
+          "supporting_evidence": [
+            "Current: 380.0",
+            "Historical Avg: 286.15"
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "bill_data": {
+        "consumer_name": "Tariq Mehmood",
+        "consumer_number": "0400012345678",
+        "reference_number": "04-1234-5678901",
+        "provider": "K-Electric",
+        "tariff_category": "A-1 Residential",
+        "is_protected_consumer": false,
+        "sanctioned_load_kw": null,
+        "billing_month": "October 2026",
+        "issue_date": "2026-10-05",
+        "due_date": "2026-10-19",
+        "reading_date": "2026-10-02",
+        "meter_reading": {
+          "meter_number": "KE-982143",
+          "previous_reading": 4520.0,
+          "current_reading": 4870.0,
+          "multiplier": 1.0,
+          "units_consumed": 380.0,
+          "peak_units": null,
+          "off_peak_units": null
+        },
+        "charges": {
+          "cost_of_electricity": 10450.0,
+          "fixed_charges": 0.0,
+          "meter_rent": 50.0,
+          "fuel_price_adjustment": 1250.0,
+          "fc_surcharge": 1227.4,
+          "qta_surcharge": 450.0,
+          "other_charges": 0.0
+        },
+        "taxes": {
+          "electricity_duty": 156.75,
+          "sales_tax": 2415.0,
+          "income_tax": 0.0,
+          "tv_fee": 35.0,
+          "extra_tax": 0.0,
+          "total_taxes": 2606.75
+        },
+        "current_bill_amount": 16034.15,
+        "arrears": 0.0,
+        "net_payable_within_due_date": 17500.0,
+        "late_payment_surcharge": 1750.0,
+        "amount_payable_after_due_date": 19250.0,
+        "late_payment_surcharge_5pct": 875.0,
+        "amount_payable_with_5pct_lps": 18375.0,
+        "grace_period_due_date": "20-Oct-26 - 22-Oct-26",
+        "late_payment_surcharge_10pct": 1750.0,
+        "amount_payable_with_10pct_lps": 19250.0,
+        "history": [
+          {
+            "month_year": "Oct 25",
+            "units": 260.0,
+            "amount": 8100.0
+          },
+          {
+            "month_year": "Nov 25",
+            "units": 240.0,
+            "amount": 7500.0
+          },
+          {
+            "month_year": "Dec 25",
+            "units": 220.0,
+            "amount": 6900.0
+          },
+          {
+            "month_year": "Jan 26",
+            "units": 210.0,
+            "amount": 6600.0
+          },
+          {
+            "month_year": "Feb 26",
+            "units": 230.0,
+            "amount": 7200.0
+          },
+          {
+            "month_year": "Mar 26",
+            "units": 250.0,
+            "amount": 7800.0
+          },
+          {
+            "month_year": "Apr 26",
+            "units": 275.0,
+            "amount": 8600.0
+          },
+          {
+            "month_year": "May 26",
+            "units": 290.0,
+            "amount": 9100.0
+          },
+          {
+            "month_year": "Jun 26",
+            "units": 320.0,
+            "amount": 10400.0
+          },
+          {
+            "month_year": "Jul 26",
+            "units": 340.0,
+            "amount": 11200.0
+          },
+          {
+            "month_year": "Aug 26",
+            "units": 360.0,
+            "amount": 12100.0
+          },
+          {
+            "month_year": "Sep 26",
+            "units": 345.0,
+            "amount": 11500.0
+          },
+          {
+            "month_year": "Oct 26",
+            "units": 380.0,
+            "amount": 17500.0
+          }
+        ],
+        "raw_ocr_notes": "Extracted from sample bill fixture: calculation_error.png",
+        "extraction_confidence": 0.98,
+        "uncertain_fields": []
+      },
+      "recommended_next_steps": [
+        "Lodge an immediate billing dispute at your nearest K-Electric Customer Facilitation Center (IBC) with this report.",
+        "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
+        "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
+      ],
+      "nepra_complaint_eligible": true,
+      "limitations_and_disclaimer": "BijliCheck provides an algorithmic investigation based on available bill data and published NEPRA tariffs. It does not constitute a legal determination. Always verify meter serials directly with your DISCO."
+    }
   }
 }
