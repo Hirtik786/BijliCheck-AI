@@ -6,6 +6,7 @@ import { InvestigationProgress } from './components/InvestigationProgress';
 import { InvestigationReportView } from './components/InvestigationReportView';
 import { BillHistory } from './components/BillHistory';
 import { TariffReferenceModal } from './components/TariffReferenceModal';
+import { InteractiveAIWorkflow } from './components/workflow/InteractiveAIWorkflow';
 import { 
   extractBillFile, 
   runInvestigation, 
@@ -17,7 +18,7 @@ import {
 import type { InvestigationReport, SampleBillMeta, BillHistoryItem, ExtractedBillData } from './types';
 
 export function App() {
-  const [currentView, setCurrentView] = useState<'landing' | 'upload' | 'progress' | 'report' | 'history'>('landing');
+  const [currentView, setCurrentView] = useState<'landing' | 'upload' | 'progress' | 'report' | 'history' | 'workflow'>('landing');
   const [isTariffsOpen, setIsTariffsOpen] = useState(false);
   
   const [samples, setSamples] = useState<SampleBillMeta[]>([]);
@@ -138,7 +139,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-sky-200 selection:text-sky-900 font-sans">
       <Navbar
         currentView={currentView}
         onNavigate={(view) => {
@@ -151,7 +152,7 @@ export function App() {
       {/* Global Error Banner */}
       {errorMessage && (
         <div className="max-w-4xl mx-auto px-4 mt-4 w-full">
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-center justify-between shadow-sm">
             <span>{errorMessage}</span>
             <button
               onClick={() => setErrorMessage(null)}
@@ -174,12 +175,14 @@ export function App() {
         )}
 
         {currentView === 'upload' && (
-          <BillUpload
-            onFileSubmit={handleFileSubmit}
-            onSampleSelect={handleSelectSample}
-            samples={samples}
-            isLoading={isLoading}
-          />
+          <div className="py-6">
+            <BillUpload
+              onFileSubmit={handleFileSubmit}
+              onSampleSelect={handleSelectSample}
+              samples={samples}
+              isLoading={isLoading}
+            />
+          </div>
         )}
 
         {currentView === 'progress' && (
@@ -200,16 +203,26 @@ export function App() {
             onNewAudit={() => setCurrentView('upload')}
           />
         )}
+
+        {currentView === 'workflow' && (
+          <div className="py-8">
+            <InteractiveAIWorkflow />
+          </div>
+        )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-8 no-print">
+      {/* Clean Light Professional Footer */}
+      <footer className="bg-white border-t border-slate-200 py-8 no-print mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            <span className="font-bold text-slate-700">BijliCheck</span> &bull; DevFest Pakistan 2026 Buildathon
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-800">BijliCheck</span>
+            <span>&bull;</span>
+            <span>DevFest Pakistan 2026 Buildathon</span>
           </div>
-          <div>
-            Theme: <span className="font-semibold text-slate-700">Agents of Change</span> &bull; Powered by Google Cloud & Gemini
+          <div className="flex items-center gap-2">
+            <span>Theme: <strong className="font-semibold text-slate-700">Agents of Change</strong></span>
+            <span>&bull;</span>
+            <span>Powered by Google Cloud & Gemini</span>
           </div>
         </div>
       </footer>

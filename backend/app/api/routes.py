@@ -205,3 +205,5 @@ async def load_sample_bill(sample_id: str):
     fname = filename_map.get(sample_id, "sample_normal.png")
     bill_data = _fallback_bill_parser(b"", fname)
     return bill_data
+
+

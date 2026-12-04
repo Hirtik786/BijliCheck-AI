@@ -227,17 +227,35 @@ export const BillUpload: React.FC<BillUploadProps> = ({
           </div>
         </div>
 
+        {/* Animated Energy Lines connecting dropzone to investigation action */}
+        {currentFile && (
+          <div className="relative py-1 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-sky-300" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-sky-50 px-3 py-1 rounded-full text-[11px] font-mono font-bold text-sky-700 border border-sky-300 flex items-center gap-1.5 shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                ⚡ High-Voltage Document Buffer Ready &bull; Energy Line Active
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Start Investigation Button */}
         <button
           type="submit"
           disabled={!currentFile || isLoading}
-          className={`w-full py-4 rounded-2xl font-bold text-base transition-all flex items-center justify-center gap-2 shadow-md ${
+          className={`w-full py-4 rounded-2xl font-bold text-base transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer relative overflow-hidden group ${
             !currentFile || isLoading
               ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-              : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-sky-600/20'
+              : 'bg-gradient-to-r from-sky-600 via-sky-700 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white shadow-sky-600/25 transform hover:-translate-y-0.5'
           }`}
         >
-          <Sparkles className="w-5 h-5 text-amber-300" />
+          {currentFile && !isLoading && (
+            <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
+          )}
+          <Sparkles className={`w-5 h-5 ${currentFile ? 'text-amber-300 animate-spin' : 'text-slate-400'}`} style={{ animationDuration: '4s' }} />
           <span>{isLoading ? 'Extracting and Orchestrating Agents...' : 'Run Full AI Investigation'}</span>
         </button>
       </form>

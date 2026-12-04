@@ -23,3 +23,47 @@
 .animate-pulse-subtle {
   animation: pulse-subtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* Next-Level Electricity Animations */
+@keyframes electric-dash {
+  0% { stroke-dashoffset: 400; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes electric-dash-rev {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 500; }
+}
+
+@keyframes electric-flicker {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(2, 132, 199, 0.7)); }
+  25% { opacity: 0.85; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.6)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(2, 132, 199, 0.9)); }
+  75% { opacity: 0.9; filter: drop-shadow(0 0 6px rgba(14, 165, 233, 0.7)); }
+}
+
+@keyframes electric-sweep {
+  0% { transform: translateY(-100%); opacity: 0; }
+  50% { opacity: 0.7; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.animate-electric-dash-fast {
+  animation: electric-dash 3s linear infinite;
+}
+
+.animate-electric-dash-slow {
+  animation: electric-dash 6s linear infinite;
+}
+
+.animate-electric-dash-reverse {
+  animation: electric-dash-rev 4s linear infinite;
+}
+
+.animate-electric-flicker {
+  animation: electric-flicker 2.5s ease-in-out infinite;
+}
+
+.animate-electric-sweep {
+  animation: electric-sweep 2s ease-in-out infinite;
+}

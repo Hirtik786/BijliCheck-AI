@@ -1,4 +1,9 @@
-import type { ExtractedBillData, InvestigationReport, SampleBillMeta, BillHistoryItem } from '../types';
+import type { 
+  ExtractedBillData, 
+  InvestigationReport, 
+  SampleBillMeta, 
+  BillHistoryItem
+} from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
@@ -71,3 +76,5 @@ export async function loadSampleBill(sampleId: string): Promise<ExtractedBillDat
   if (!res.ok) throw new Error(`Failed to load sample bill: ${sampleId}`);
   return res.json();
 }
+
+

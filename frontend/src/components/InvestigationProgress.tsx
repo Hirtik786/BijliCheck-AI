@@ -74,11 +74,11 @@ export const InvestigationProgress: React.FC<InvestigationProgressProps> = ({ cu
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12 space-y-8">
-      {/* Header */}
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold">
+      {/* Header with High-Voltage Electric Glow */}
+      <div className="text-center space-y-3 relative">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-800 text-xs font-semibold border border-sky-200 shadow-xs">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
-          <span>Multi-Agent Investigation in Progress ({seconds}s)</span>
+          <span>⚡ High-Voltage AI Telemetry Running ({seconds}s)</span>
         </div>
         <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
           Agents Are Analyzing Your Electricity Bill
@@ -86,19 +86,31 @@ export const InvestigationProgress: React.FC<InvestigationProgressProps> = ({ cu
         <p className="text-slate-600 text-sm max-w-lg mx-auto">
           Each agent is executing dedicated verification tools to ensure your bill complies with NEPRA guidelines.
         </p>
+
+        {/* Live Electric Current Status Pill */}
+        <div className="pt-1 flex items-center justify-center gap-2 text-[11px] font-mono text-slate-500">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>220V &bull; 50.0 Hz &bull; Deterministic NEPRA SRO Verification Active</span>
+        </div>
       </div>
 
-      {/* Progress Bar */}
+      {/* Electric Current Progress Bar */}
       <div className="space-y-2">
-        <div className="flex justify-between text-xs font-semibold text-slate-600">
-          <span>Overall Audit Progress</span>
-          <span>{progressPercent}%</span>
+        <div className="flex justify-between text-xs font-semibold text-slate-600 font-mono">
+          <span className="flex items-center gap-1.5">
+            <span className="text-amber-500 font-bold">⚡</span>
+            <span>Overall Audit Progress</span>
+          </span>
+          <span className="text-sky-700 font-bold">{progressPercent}%</span>
         </div>
-        <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
           <div
-            className="h-full bg-gradient-to-r from-sky-500 to-indigo-600 transition-all duration-500 rounded-full"
+            className="h-full bg-gradient-to-r from-sky-500 via-sky-600 to-indigo-600 transition-all duration-500 rounded-full relative overflow-hidden"
             style={{ width: `${progressPercent}%` }}
-          />
+          >
+            {/* High-speed electric spark traversing the progress bar */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-electric-sweep" />
+          </div>
         </div>
       </div>
 

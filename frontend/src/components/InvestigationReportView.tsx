@@ -10,12 +10,7 @@ import {
   ArrowLeft, 
   Download, 
   ShieldCheck, 
-  ExternalLink,
-  User,
-  Building2,
-  Clock,
-  Gauge,
-  Receipt
+  ExternalLink
 } from 'lucide-react';
 import { 
   BarChart, 
@@ -106,35 +101,20 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
         { month: 'Current', units: report.calculation_audit.billed_units, isCurrent: true }
       ];
 
-  const consumerName = report.consumer_name || bill?.consumer_name || 'Registered Consumer';
-  const meterNumber = report.meter_number || bill?.meter_reading?.meter_number || 'SCT26228';
   const sanctionedLoad = report.sanctioned_load_kw || bill?.sanctioned_load_kw || 2.0;
   const netPayable = report.net_payable_within_due_date || bill?.net_payable_within_due_date || report.calculation_audit.billed_total_payable;
-  const payableAfterDue = report.amount_payable_after_due_date || bill?.amount_payable_after_due_date || Math.round(netPayable * 1.08);
-  const dueDate = report.due_date || bill?.due_date || 'Within Due Date';
 
-  // Multi-tier Late Payment Surcharge data
-  const lps5 = report.late_payment_surcharge_5pct ?? bill?.late_payment_surcharge_5pct ?? Math.round(netPayable * 0.05);
-  const payable5 = report.amount_payable_with_5pct_lps ?? bill?.amount_payable_with_5pct_lps ?? Math.round(netPayable + lps5);
-  const gracePeriod = report.grace_period_due_date || bill?.grace_period_due_date || 'Grace Period (Days 1–3 after due date)';
-  const lps10 = report.late_payment_surcharge_10pct ?? bill?.late_payment_surcharge_10pct ?? Math.round(netPayable * 0.10);
-  const payable10 = report.amount_payable_with_10pct_lps ?? bill?.amount_payable_with_10pct_lps ?? Math.round(netPayable + lps10);
-
-  // Calculate taxes and surcharges total
+  // Calculate taxes total
   const variableCharges = bill?.charges?.cost_of_electricity || report.calculation_audit.billed_variable_charges;
   const totalTaxes = bill?.taxes?.total_taxes || report.calculation_audit.billed_taxes;
-  const totalSurcharges = (bill?.charges?.fuel_price_adjustment || 0) + 
-                          (bill?.charges?.fc_surcharge || 0) + 
-                          (bill?.charges?.qta_surcharge || 0) + 
-                          (bill?.charges?.other_charges || 0);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 print:p-0 print:m-0 print:max-w-none">
-      {/* Top Bar Actions */}
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 print:p-0 print:m-0 print:max-w-none animate-in fade-in duration-500">
+      {/* Top Navigation & Print */}
       <div className="flex items-center justify-between no-print">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+          className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Investigate Another Bill</span>
@@ -142,229 +122,97 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
 
         <div className="flex items-center gap-3">
           <span className="text-xs text-slate-500 hidden sm:inline">
-            Audit Dossier ID: <span className="font-mono font-bold text-slate-700">{report.report_id}</span>
+            Report ID: <span className="font-mono font-bold text-slate-700">{report.report_id}</span>
           </span>
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700 transition-all shadow-sm cursor-pointer"
           >
-            <Download className="w-4 h-4 text-slate-300" />
-            <span>Download / Print Audit Report</span>
+            <Download className="w-4 h-4 text-slate-500" />
+            <span>Download / Print Audit</span>
           </button>
         </div>
       </div>
 
-      {/* Official Consumer & Bill Identification Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 px-6 sm:px-8 py-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow-inner">
-              ⚡
-            </div>
+      {/* Main Verdict Banner - 100% Original Light Mode Styling */}
+      <div className={`p-6 sm:p-8 rounded-3xl border-2 ${verdictStyle.bg} ${verdictStyle.border} shadow-sm space-y-4`}>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {verdictStyle.icon}
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs uppercase tracking-widest font-bold text-amber-400">
-                  {report.provider} Official Audit
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${verdictStyle.badge}`}>
+                  {report.overall_category}
                 </span>
-                <span className="text-[10px] bg-white/20 text-slate-200 px-2 py-0.5 rounded-full font-mono">
-                  {report.billing_month}
+                <span className="text-xs text-slate-500 font-medium">
+                  Confidence: {Math.round(report.overall_confidence * 100)}%
                 </span>
               </div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight">{consumerName}</h1>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                Investigation Findings for {report.provider} Bill
+              </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-2xl border border-white/10 text-xs">
-            <Clock className="w-4 h-4 text-amber-300" />
-            <div>
-              <span className="text-slate-300 block text-[10px]">Payment Due Date</span>
-              <span className="font-bold text-white">{dueDate}</span>
+          {report.total_potential_overcharge_pkr > 0 ? (
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-rose-200 text-right shadow-sm">
+              <span className="text-xs font-bold uppercase text-rose-600 block">Demonstrated Overcharge</span>
+              <div className="text-2xl font-black text-rose-700">
+                PKR {report.total_potential_overcharge_pkr.toLocaleString()}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-2xl border border-emerald-200 text-right shadow-sm">
+              <span className="text-xs font-bold uppercase text-emerald-600 block">Demonstrated Overcharge</span>
+              <div className="text-2xl font-black text-emerald-700">
+                PKR 0.00
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Consumer Meta Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-6 sm:p-8 bg-slate-50/70 border-b border-slate-200 text-xs">
-          <div className="space-y-1">
-            <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-              <User className="w-3.5 h-3.5 text-slate-400" /> Account Number
-            </span>
-            <span className="font-mono font-bold text-slate-900 text-sm block">{report.consumer_number}</span>
-            {report.reference_number && (
-              <span className="text-[11px] text-slate-500 font-mono">Ref: {report.reference_number}</span>
-            )}
+        <p className="text-sm text-slate-700 leading-relaxed pt-2 border-t border-slate-200/60 font-medium">
+          {report.executive_summary}
+        </p>
+
+        {/* Consumer Header Meta */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-200/60 text-xs">
+          <div>
+            <span className="text-slate-500 block">Consumer Account:</span>
+            <span className="font-mono font-bold text-slate-900">{report.consumer_number}</span>
           </div>
-
-          <div className="space-y-1">
-            <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-              <Gauge className="w-3.5 h-3.5 text-slate-400" /> Meter Serial & Load
-            </span>
-            <span className="font-mono font-bold text-slate-900 text-sm block">{meterNumber}</span>
-            <span className="text-[11px] text-slate-600 font-medium">Load: {sanctionedLoad} kW</span>
+          <div>
+            <span className="text-slate-500 block">Billing Period:</span>
+            <span className="font-bold text-slate-900">{report.billing_month}</span>
           </div>
-
-          <div className="space-y-1">
-            <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-              <Building2 className="w-3.5 h-3.5 text-slate-400" /> Tariff Category
-            </span>
-            <span className="font-bold text-slate-900 text-sm block">{report.tariff_assessment.tariff_category}</span>
-            <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
-              report.tariff_assessment.current_status_protected ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-800'
-            }`}>
-              {report.tariff_assessment.current_status_protected ? 'Protected Consumer' : 'Unprotected Category'}
-            </span>
+          <div>
+            <span className="text-slate-500 block">Tariff Classification:</span>
+            <span className="font-bold text-slate-900">{report.tariff_assessment.tariff_category}</span>
           </div>
-
-          <div className="space-y-1">
-            <span className="text-slate-500 flex items-center gap-1.5 font-medium">
-              <Receipt className="w-3.5 h-3.5 text-slate-400" /> Net Payable (Due Date)
-            </span>
-            <span className="font-black text-slate-900 text-base block text-sky-700">
-              PKR {netPayable.toLocaleString()}
-            </span>
-            <span className="text-[11px] text-slate-500">
-              After Due Date: <strong className="text-slate-700">PKR {payableAfterDue.toLocaleString()}</strong>
-            </span>
-          </div>
-        </div>
-
-        {/* Verdict Banner Section */}
-        <div className={`p-6 sm:p-8 border-b ${verdictStyle.bg} ${verdictStyle.border}`}>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              {verdictStyle.icon}
-              <div>
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${verdictStyle.badge}`}>
-                    {report.overall_category}
-                  </span>
-                  <span className="text-xs text-slate-500 font-medium">
-                    Diagnostic Confidence: <strong>{Math.round(report.overall_confidence * 100)}%</strong>
-                  </span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  {report.overall_category === 'Verified – No Calculation Error'
-                    ? 'Audit Passed: 100% Mathematically Verified'
-                    : 'Independent Bill Audit Verdict'}
-                </h2>
-              </div>
-            </div>
-
-            {report.total_potential_overcharge_pkr > 0 ? (
-              <div className="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-rose-200 text-right shadow-sm">
-                <span className="text-xs font-bold uppercase text-rose-600 block">Demonstrated Overcharge</span>
-                <div className="text-2xl font-black text-rose-700">
-                  PKR {report.total_potential_overcharge_pkr.toLocaleString()}
-                </div>
-              </div>
-            ) : (
-              <div className="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-emerald-200 text-right shadow-sm">
-                <span className="text-xs font-bold uppercase text-emerald-600 block">Demonstrated Overcharge</span>
-                <div className="text-2xl font-black text-emerald-700">
-                  PKR 0.00
-                </div>
-              </div>
-            )}
-          </div>
-
-          <p className="text-sm text-slate-700 leading-relaxed pt-3 border-t border-slate-200/60 font-medium mt-3">
-            {report.executive_summary}
-          </p>
-        </div>
-
-        {/* 4 Financial Pillar Summary Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white">
-          <div className="p-5 sm:p-6 text-center">
-            <span className="text-xs font-semibold text-slate-500 block mb-1">Units Billed</span>
-            <div className="text-2xl font-black text-slate-900">
-              {report.calculation_audit.billed_units} <span className="text-xs font-normal text-slate-500">kWh</span>
-            </div>
-            <span className="text-[11px] text-slate-500">
-              Meter: {bill?.meter_reading?.previous_reading || 'Prev'} &rarr; {bill?.meter_reading?.current_reading || 'Curr'}
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-6 text-center">
-            <span className="text-xs font-semibold text-slate-500 block mb-1">Base Electricity Cost</span>
-            <div className="text-2xl font-black text-slate-900">
-              PKR {variableCharges.toLocaleString()}
-            </div>
-            <span className="text-[11px] text-slate-500">
-              Avg: PKR {(variableCharges / (report.calculation_audit.billed_units || 1)).toFixed(2)}/unit
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-6 text-center">
-            <span className="text-xs font-semibold text-slate-500 block mb-1">Taxes & Duties</span>
-            <div className="text-2xl font-black text-slate-900">
-              PKR {totalTaxes.toLocaleString()}
-            </div>
-            <span className="text-[11px] text-slate-500">
-              GST 18% + ED 1.5% + MUCT
-            </span>
-          </div>
-
-          <div className="p-5 sm:p-6 text-center">
-            <span className="text-xs font-semibold text-slate-500 block mb-1">Surcharges & Adjustments</span>
-            <div className="text-2xl font-black text-slate-900">
-              PKR {totalSurcharges.toLocaleString()}
-            </div>
-            <span className="text-[11px] text-slate-500">
-              FC Surcharge + FCA + QTA
-            </span>
-          </div>
-        </div>
-
-        {/* Multi-Tier Late Payment Surcharge Schedule */}
-        <div className="bg-slate-50/90 p-5 sm:p-6 border-t border-slate-200">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-slate-500" /> Multi-Tier Payment Surcharge Breakdown
-            </span>
-            <span className="text-[11px] font-semibold text-slate-500">Official NEPRA Payment Windows</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-4 rounded-2xl bg-white border border-emerald-200 shadow-xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-bold text-emerald-800 uppercase">1. Within Due Date</span>
-                <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">0% LPS</span>
-              </div>
-              <div className="text-xl font-black text-emerald-700">
-                PKR {netPayable.toLocaleString()}
-              </div>
-              <span className="text-[11px] text-slate-500 block mt-1">Due by: <strong className="text-slate-700">{dueDate}</strong></span>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-bold text-amber-800 uppercase">2. Grace Period (5% LPS)</span>
-                <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">+PKR {lps5.toLocaleString()}</span>
-              </div>
-              <div className="text-xl font-black text-amber-700">
-                PKR {payable5.toLocaleString()}
-              </div>
-              <span className="text-[11px] text-slate-500 block mt-1">{gracePeriod}</span>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-white border border-rose-200 shadow-xs">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[11px] font-bold text-rose-800 uppercase">3. After Grace Period (10% LPS)</span>
-                <span className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">+PKR {lps10.toLocaleString()}</span>
-              </div>
-              <div className="text-xl font-black text-rose-700">
-                PKR {payable10.toLocaleString()}
-              </div>
-              <span className="text-[11px] text-slate-500 block mt-1">Standard 10% Late Payment Surcharge</span>
-            </div>
+          <div>
+            <span className="text-slate-500 block">Units Billed:</span>
+            <span className="font-bold text-slate-900">{report.calculation_audit.billed_units} kWh</span>
           </div>
         </div>
       </div>
 
-      {/* Audit Navigation Tabs */}
+      {/* Tab Controls */}
       <div className="flex border-b border-slate-200 space-x-2 sm:space-x-4 overflow-x-auto no-print">
         <button
+          onClick={() => setActiveTab('findings')}
+          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+            activeTab === 'findings'
+              ? 'border-sky-600 text-sky-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>All Findings ({report.findings.length})</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('calculations')}
-          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'calculations'
               ? 'border-sky-600 text-sky-600'
               : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -376,60 +224,122 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
 
         <button
           onClick={() => setActiveTab('tariff')}
-          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'tariff'
               ? 'border-sky-600 text-sky-600'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>Tariff & Slab Cliff</span>
+          <span>Tariff & Slabs</span>
         </button>
 
         <button
           onClick={() => setActiveTab('consumption')}
-          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'consumption'
               ? 'border-sky-600 text-sky-600'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <TrendingUp className="w-4 h-4" />
-          <span>13-Month Consumption Profile</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('findings')}
-          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-            activeTab === 'findings'
-              ? 'border-sky-600 text-sky-600'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>Agent Findings ({report.findings.length})</span>
+          <span>Consumption Analysis</span>
         </button>
 
         <button
           onClick={() => setActiveTab('actions')}
-          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`py-3 px-4 font-bold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === 'actions'
               ? 'border-sky-600 text-sky-600'
               : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <ExternalLink className="w-4 h-4" />
-          <span>Consumer Dispute Guidance</span>
+          <span>Recommended Next Steps</span>
         </button>
       </div>
 
       {/* Tab Panels */}
       <div className="space-y-6">
-        {/* Tab 1: Calculation Audit */}
+        {/* Tab 2: Calculation Audit */}
         {activeTab === 'calculations' && (
           <div className="space-y-6">
+            {/* 3 Metric Summary Cards matching authentic original design */}
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500">Billed Units</span>
+                <div className="text-2xl font-black text-slate-900 mt-1">
+                  {report.calculation_audit.billed_units} <span className="text-xs font-normal text-slate-500">kWh</span>
+                </div>
+                <div className="text-xs text-slate-600 mt-1">
+                  Calculated from readings: <span className="font-mono font-bold">{report.calculation_audit.calculated_units}</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500">Variable Energy Charges</span>
+                <div className="text-2xl font-black text-slate-900 mt-1">
+                  PKR {variableCharges.toLocaleString()}
+                </div>
+                <div className="text-xs text-slate-600 mt-1">
+                  Expected slab total: <span className="font-mono font-bold">PKR {report.calculation_audit.expected_variable_charges.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span className="text-xs font-semibold text-slate-500">Net Payable Within Due Date</span>
+                <div className="text-2xl font-black text-slate-900 mt-1">
+                  PKR {netPayable.toLocaleString()}
+                </div>
+                <div className="text-xs text-slate-600 mt-1">
+                  Expected component sum: <span className="font-mono font-bold">PKR {report.calculation_audit.expected_total_payable.toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* NEPRA Approved Slab Breakdown */}
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
+                <h3 className="text-sm font-bold text-slate-800">
+                  Itemized Progressive Slab Calculation (NEPRA Tariff Schedule)
+                </h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-100 text-slate-600 uppercase font-semibold">
+                    <tr>
+                      <th className="px-6 py-3">Slab Range</th>
+                      <th className="px-6 py-3">Units in Slab</th>
+                      <th className="px-6 py-3">Approved Rate (PKR/kWh)</th>
+                      <th className="px-6 py-3 text-right">Slab Subtotal (PKR)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {report.calculation_audit.slab_breakdown.map((s, idx) => (
+                      <tr key={idx} className="hover:bg-slate-50">
+                        <td className="px-6 py-3 font-semibold text-slate-800">{s.slab_range}</td>
+                        <td className="px-6 py-3 text-slate-600">{s.units} kWh</td>
+                        <td className="px-6 py-3 font-mono text-slate-600">PKR {s.rate_per_unit.toFixed(2)}</td>
+                        <td className="px-6 py-3 text-right font-mono font-bold text-slate-900">
+                          PKR {s.cost.toLocaleString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
+                    <tr>
+                      <td colSpan={3} className="px-6 py-3 text-right font-bold">Calculated Base Energy Total:</td>
+                      <td className="px-6 py-3 text-right font-mono font-bold text-slate-900">
+                        PKR {report.calculation_audit.expected_variable_charges.toLocaleString()}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
             {/* Meter Reading Math Check Card */}
-            <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
@@ -449,7 +359,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                 <div>
                   <span className="text-slate-500 block">Previous Dial Reading:</span>
                   <span className="font-mono font-bold text-slate-900 text-sm">
@@ -645,46 +555,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
               </div>
             </div>
 
-            {/* NEPRA Approved Slab Breakdown */}
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-              <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
-                <h3 className="text-sm font-bold text-slate-900">
-                  NEPRA Approved Tariff Schedule Benchmark ({report.tariff_assessment.tariff_category})
-                </h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 text-slate-600 uppercase font-semibold">
-                    <tr>
-                      <th className="px-6 py-3">Slab Range</th>
-                      <th className="px-6 py-3">Units in Slab</th>
-                      <th className="px-6 py-3">Approved Base Rate</th>
-                      <th className="px-6 py-3 text-right">Calculated Slab Subtotal</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200">
-                    {report.calculation_audit.slab_breakdown.map((s, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50">
-                        <td className="px-6 py-3 font-semibold text-slate-800">{s.slab_range}</td>
-                        <td className="px-6 py-3 text-slate-600">{s.units} kWh</td>
-                        <td className="px-6 py-3 font-mono text-slate-600">PKR {s.rate_per_unit.toFixed(2)}/unit</td>
-                        <td className="px-6 py-3 text-right font-mono font-bold text-slate-900">
-                          PKR {s.cost.toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-slate-50 font-bold text-slate-900 border-t border-slate-200">
-                    <tr>
-                      <td colSpan={3} className="px-6 py-3 text-right">Benchmark Base Energy Cost:</td>
-                      <td className="px-6 py-3 text-right font-mono">
-                        PKR {report.calculation_audit.expected_variable_charges.toLocaleString()}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
+
           </div>
         )}
 
@@ -1025,7 +896,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pt-2 text-xs">
                   <a
-                    href="https://nepra.org.pk/complaints.php"
+                    href="https://nepra.org.pk/CAD-Database/CMS-CAD/cregister.php"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold transition-colors"
