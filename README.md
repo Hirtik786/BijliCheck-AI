@@ -17,7 +17,7 @@
 
 <p align="center">
   <strong>An autonomous multi-agent electricity bill investigation platform for Pakistan.</strong><br/>
-  Combines Google Gemini 2.5 Flash multimodal intelligence with deterministic arithmetic engines and statutory NEPRA tariff schedules to audit bills, verify meter dials, detect tariff cliff jumps, and generate legally actionable dispute reports.
+  Combines Google Gemini 2.5 Flash multimodal intelligence with deterministic arithmetic engines and official NEPRA tariff schedules to audit bills, verify meter dials, detect tariff cliff jumps, and generate AI-generated bill investigation reports with draft consumer complaint letters.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
   <a href="#-live-screenshots--case-studies">Live Screenshots</a> •
   <a href="#-quick-start--local-setup">Quick Start</a> •
   <a href="#-rest-api-documentation">API Docs</a> •
-  <a href="#-nepra-dispute-guidance">NEPRA Dispute Guide</a>
+  <a href="#-nepra-consumer-dispute--redressal-workflow">NEPRA Complaint Guide</a>
 </p>
 
 <img src="docs/assets/electricity_flow.svg" alt="Electricity Circuit Flow" width="100%" />
@@ -67,7 +67,7 @@ Millions of electricity consumers across Pakistan—serviced by **K-Electric, LE
 
 Consumers often suspect overbilling but lack the mathematical and regulatory evidence required to lodge formal disputes with the **National Electric Power Regulatory Authority (NEPRA)**.
 
-**BijliCheck AI Agent** was built for the **DevFest Pakistan 2026 Buildathon** under the theme **"Agents of Change"** to solve this systemic challenge. Rather than relying on simple chat prompts that hallucinate calculations, BijliCheck deploys an orchestrated multi-agent system powered by **Google Cloud Vertex AI** and **Gemini 2.5 Flash Multimodal**. It reads scanned utility bills or PDFs, extracts granular dial readings and itemized line items, recalculates every rupee against published statutory NEPRA SRO schedules, audits 13-month consumption history, and issues a certified, legally grounded investigation report.
+**BijliCheck AI Agent** was built for the **DevFest Pakistan 2026 Buildathon** under the theme **"Agents of Change"** to solve this systemic challenge. Rather than relying on simple chat prompts that hallucinate calculations, BijliCheck deploys an orchestrated multi-agent system powered by **Google Cloud Vertex AI** and **Gemini 2.5 Flash Multimodal**. It reads scanned utility bills or PDFs, extracts granular dial readings and itemized line items, recalculates every rupee against published NEPRA SRO schedules, audits 13-month consumption history, and issues an AI-generated bill investigation report with draft consumer complaint letters.
 
 ---
 
@@ -102,14 +102,14 @@ General-purpose chatbots and naive LLM wrappers fail catastrophically when audit
 2. **False Accusations:** Standard chatbots frequently declare an "overcharge of Rs. 3,500" merely because a bill appears large, creating unwarranted panic and unprovable claims.
 3. **Outdated Tariff Memory:** Pre-trained models invent tariff rates or confuse 2022 slabs with 2026 gazette notifications.
 
-### The BijliCheck Guarantee:
+### Deterministic Calculation vs. LLM Estimation:
 | Feature | Generic LLM Chatbot | BijliCheck AI Agent |
 | :--- | :--- | :--- |
 | **Meter Dial Subtraction** | Inferred / Guessed | **Strictly calculated:** `Current Reading - Previous Reading` |
-| **Progressive Slab Engine** | Approximate narrative | **Itemized calculation** across every statutory NEPRA tier |
-| **Tariff Verification** | Unverified memory | **Statutory gazette lookup** (NEPRA SRO schedules) |
+| **Progressive Slab Engine** | Approximate narrative | **Itemized calculation** across every published NEPRA tier |
+| **Tariff Verification** | Unverified memory | **Tariff schedule lookup** (NEPRA SRO schedules) |
 | **Taxes & Surcharges** | Often missed or lumped | **Independent calculation:** GST 18%, ED 1.5%, TV Fee Rs. 35 |
-| **Discrepancy Proof** | Vague assertion | **Line-by-line mathematical proof** with delta values |
+| **Discrepancy Proof** | Vague assertion | **Deterministic calculation verification** with delta values |
 | **Verdict Standard** | Unregulated opinion | **4 standardized audit categories** |
 
 ---
@@ -133,7 +133,7 @@ General-purpose chatbots and naive LLM wrappers fail catastrophically when audit
       <p>Recalculates units from physical dial readings, checks meter multipliers, audits slab progressions, and verifies taxes with zero reliance on LLM arithmetic.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>🛡️ NEPRA Statutory Compliance</h3>
+      <h3>🛡️ NEPRA Tariff Rules Evaluation</h3>
       <p>Checks consumer tariff codes, evaluates 6-month continuous 200-kWh protected status, and flags slab cliff jumps with precise rupee impact.</p>
     </td>
   </tr>
@@ -143,8 +143,8 @@ General-purpose chatbots and naive LLM wrappers fail catastrophically when audit
       <p>Parses historical consumption bars to detect abnormal month-over-month surges (>40%), off-season spikes, and maximum demand indicator (MDI) irregularities.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>⚖️ Certified Dispute Artifacts</h3>
-      <p>Generates itemized mathematical audit summaries and pre-filled formal dispute letters ready for submission to DISCO billing officers and the NEPRA Ombudsman.</p>
+      <h3>⚖️ AI-Generated Bill Investigation Reports</h3>
+      <p>Generates itemized mathematical calculation breakdowns and draft consumer complaint letters referencing applicable NEPRA tariff schedules for submission to DISCO billing officers.</p>
     </td>
   </tr>
 </table>
@@ -162,7 +162,7 @@ BijliCheck provides an intuitive, high-performance web interface designed with a
 | **Side-by-Side K-Electric Bill Verification** | **Interactive AI Audit Report Dashboard** |
 | :---: | :---: |
 | <img src="docs/screenshots/k_electric_bill_comparison.jpg" alt="Real K-Electric Bill Comparison" width="480" /> | <img src="docs/screenshots/ai_audit_report.jpg" alt="AI Audit Findings & Itemized Slabs" width="480" /> |
-| *Genuine September 2026 K-Electric bill audited against NEPRA statutory rules* | *Itemized progressive slab breakdown, verified dial math, and dispute verdict* |
+| *Genuine September 2026 K-Electric bill audited against NEPRA tariff rules* | *Itemized progressive slab breakdown, verified dial math, and investigation verdict* |
 
 </div>
 
@@ -177,7 +177,7 @@ BijliCheck provides an intuitive, high-performance web interface designed with a
 
 ## 6. The 4 Standardized Investigation Verdicts
 
-To prevent false claims and preserve legal integrity, BijliCheck assigns every analyzed bill into one of four standardized audit categories:
+To prevent unsupported overcharge claims and maintain rigorous auditing standards, BijliCheck assigns every analyzed bill into one of four standardized investigation categories:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
@@ -250,7 +250,7 @@ BijliCheck is architected around separation of concerns: **multimodal perception
   - Classifies residential tariffs into `A-1 Residential (Protected)` vs. `A-1 Residential (Unprotected)`.
   - Audits the statutory rule: Did the consumer exceed 200 units in the current month or any of the preceding 6 months?
   - Calculates the exact cost impact of crossing the 200-kWh cliff boundary.
-- **Output:** Itemized slab breakdown and tariff compliance findings.
+- **Output:** Itemized slab breakdown and tariff evaluation findings.
 
 ### 4. Consumption Analysis Agent (`ConsumptionAgent`)
 - **Engine:** Time-Series Statistical Profiler.
@@ -518,9 +518,9 @@ BijliCheck’s orchestrated multi-agent engine audited the bill line-by-line:
 
 ---
 
-## 17. NEPRA Consumer Dispute & Redressal Workflow
+## 17. Draft Consumer Complaint Letter & Redressal Workflow
 
-When BijliCheck detects a **Confirmed Calculation Error** or **Possible Discrepancy**, it automatically drafts a formal consumer complaint letter citing statutory provisions:
+When BijliCheck detects a **Confirmed Calculation Error** or **Possible Discrepancy**, it automatically drafts a template consumer complaint letter referencing relevant billing items and NEPRA tariff notifications:
 
 ```text
 To:
@@ -533,7 +533,7 @@ Consumer Account No: 0400055443322 | Billing Month: September 2026
 Dear Sir/Madam,
 
 I am writing to formally dispute the charges levied on my electricity bill for the month of September 2026. 
-A certified mathematical investigation conducted via BijliCheck has identified an arithmetic discrepancy:
+An AI-generated bill investigation report produced by BijliCheck has identified an arithmetic discrepancy:
 
 1. Billed Units: 218 kWh
 2. Dial Reading Difference: (13262 - 13044) = 218 units
@@ -543,7 +543,7 @@ A certified mathematical investigation conducted via BijliCheck has identified a
 Under Section 38 of the Regulation of Generation, Transmission and Distribution of Electric Power Act, 1997, 
 and NEPRA Consumer Eligibility Regulations, consumers are entitled to transparent arithmetic billing.
 
-I request an immediate freeze on late payment surcharges while this bill is revised.
+I request an immediate review of these charges while this bill is revised.
 
 Sincerely,
 [Consumer Name]
@@ -551,18 +551,21 @@ Sincerely,
 
 ---
 
-## 18. Project Limitations & Ethical Boundaries
+## 18. Project Limitations & Disclaimers
 
-To maintain trust and professional auditing ethics, BijliCheck explicitly defines what it can and cannot do:
+> [!IMPORTANT]
+> **Regulatory & Legal Disclaimer:** BijliCheck is an independent educational and AI-assisted bill analysis project. It is **not** affiliated with, authorized, endorsed, or certified by NEPRA, K-Electric, or any government power distribution company (DISCO). Investigation reports, tariff breakdowns, and generated dispute text are **AI-assisted informational drafts** intended to assist consumer awareness. They do not constitute formal legal advice, official certifications, or binding administrative determinations.
+
+To maintain transparency and ethical clarity, BijliCheck explicitly defines its capabilities and operational boundaries:
 
 - **What BijliCheck DOES:**
-  - Audits physical meter dial arithmetic (`Current - Previous`).
-  - Verifies base charges against official NEPRA progressive slabs.
-  - Verifies published statutory taxes (GST, ED, TV Fee).
+  - Performs deterministic calculation verification on physical meter dial arithmetic (`Current - Previous`).
+  - Audits base variable charges against published NEPRA progressive residential slabs.
+  - Recalculates published taxes and surcharges (GST, ED, TV Fee).
   - Highlights tariff cliff jumps and historical consumption anomalies.
 - **What BijliCheck DOES NOT do:**
-  - Cannot inspect physical meter internal tampering without hardware telemetry.
-  - Does not replace official NEPRA judicial rulings; acts as consumer evidence preparation.
+  - Does not provide official legal representation or certified regulatory determinations.
+  - Cannot inspect physical meter internal tampering or hardware defects without smart telemetry.
   - Requires legible photos: blurred, obstructed, or cropped meter dials will trigger an `Insufficient Information` verdict.
 
 ---
@@ -586,7 +589,7 @@ To maintain trust and professional auditing ethics, BijliCheck explicitly define
 - **Contact:** `karwahirtik@gmail.com`
 - **License:** [MIT License](LICENSE)
 
-> *"BijliCheck empowers every Pakistani household with transparency, deterministic truth, and actionable recourse against utility billing opacity."*
+> *"BijliCheck empowers Pakistani households with billing transparency, deterministic calculation verification, and draft consumer complaint letters against utility billing opacity."*
 
 ---
 

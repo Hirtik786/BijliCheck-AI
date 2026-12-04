@@ -1,4 +1,4 @@
-# Google Cloud Deployment & GDP Credits Compliance Guide
+# Google Cloud Deployment & GDP Credits Verification Guide
 ## DevFest Pakistan 2026 Buildathon | Agents of Change
 
 This document provides complete instructions for Google Cloud credit redemption, service enablement, Cloud Run deployment, and verification evidence required for the **DevFest Pakistan 2026 Buildathon**.

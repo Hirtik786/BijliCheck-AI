@@ -230,14 +230,14 @@
   <g transform="translate(815, 115)" filter="url(#cardShadow)">
     <rect width="135" height="150" rx="10" fill="url(#cardBg1)" stroke="#06B6D4" stroke-width="1.2"/>
     <text x="12" y="22" fill="#06B6D4" font-size="11" class="title-text">NEPRA Gazette</text>
-    <text x="12" y="36" fill="#94A3B8" font-size="9" class="body-text">Statutory Database</text>
+    <text x="12" y="36" fill="#94A3B8" font-size="9" class="body-text">Tariff Database</text>
     <line x1="12" y1="44" x2="123" y2="44" stroke="#1E293B" stroke-width="1"/>
     <text x="12" y="60" fill="#E2E8F0" font-size="8.5" class="code-text">• Tariff SROs</text>
     <text x="12" y="74" fill="#E2E8F0" font-size="8.5" class="code-text">• Slab Schedules</text>
     <text x="12" y="88" fill="#E2E8F0" font-size="8.5" class="code-text">• FPA Determinations</text>
     <text x="12" y="102" fill="#E2E8F0" font-size="8.5" class="code-text">• GST &amp; ED Rules</text>
     <text x="12" y="116" fill="#E2E8F0" font-size="8.5" class="code-text">• TR Surcharges</text>
-    <text x="12" y="132" fill="#38BDF8" font-size="8" class="label-text">Official Tariff Book</text>
+    <text x="12" y="132" fill="#38BDF8" font-size="8" class="label-text">Public Tariff Schedule</text>
   </g>
 
   <!-- Box: Firestore / Local Store -->
@@ -259,17 +259,17 @@
     <line x1="12" y1="32" x2="123" y2="32" stroke="#1E293B" stroke-width="1"/>
     <text x="12" y="50" fill="#E2E8F0" font-size="8.5" class="label-text">📊 Audit Dashboard</text>
     <text x="12" y="66" fill="#94A3B8" font-size="8" class="body-text">Itemized Math Breakdown</text>
-    <text x="12" y="82" fill="#E2E8F0" font-size="8.5" class="label-text">⚖ Dispute Letter</text>
-    <text x="12" y="98" fill="#94A3B8" font-size="8" class="body-text">NEPRA Complaint Text</text>
+    <text x="12" y="82" fill="#E2E8F0" font-size="8.5" class="label-text">⚖ Draft Letter</text>
+    <text x="12" y="98" fill="#94A3B8" font-size="8" class="body-text">Draft Complaint Text</text>
     <text x="12" y="114" fill="#E2E8F0" font-size="8.5" class="label-text">💾 JSON / PDF Audit</text>
   </g>
 
   <!-- ==================== BOTTOM BANNER: KEY GUARANTEES ==================== -->
   <g transform="translate(50, 560)">
     <rect width="900" height="42" rx="8" fill="#0B1F33" stroke="#1E293B" stroke-width="1"/>
-    <text x="30" y="26" fill="#38BDF8" font-size="11" class="label-text">Deterministic Guarantees:</text>
+    <text x="30" y="26" fill="#38BDF8" font-size="11" class="label-text">Technical Approach:</text>
     <text x="210" y="26" fill="#94A3B8" font-size="10" class="body-text">1. Strict Dial Math: (Current - Previous) verified</text>
-    <text x="490" y="26" fill="#94A3B8" font-size="10" class="body-text">2. Zero Hallucination: Rates locked to NEPRA SROs</text>
-    <text x="760" y="26" fill="#34D399" font-size="10" class="label-text">3. 100% Auditable Calculations</text>
+    <text x="490" y="26" fill="#94A3B8" font-size="10" class="body-text">2. Deterministic Rates: Sourced from public NEPRA SROs</text>
+    <text x="760" y="26" fill="#34D399" font-size="10" class="label-text">3. Deterministic Calculation Verification</text>
   </g>
 </svg>

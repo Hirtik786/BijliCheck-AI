@@ -79,6 +79,6 @@
   <circle cx="720" cy="35" r="4.5" fill="#06B6D4" class="spark"/>
 
   <!-- Status Text Overlay inside SVG -->
-  <text x="140" y="22" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">⚡ NEPRA SRO COMPLIANT</text>
+  <text x="140" y="22" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">⚡ NEPRA SRO REFERENCE</text>
   <text x="760" y="22" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">DETERMINISTIC ENGINE ⚡</text>
 </svg>
