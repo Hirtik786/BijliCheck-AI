@@ -124,10 +124,29 @@ export const HeroEnergyCanvas: React.FC<HeroEnergyCanvasProps> = () => {
       const kwhValue = (218.0 + Math.sin(time * 1.5) * 0.2).toFixed(1);
       lcdCtx.fillText(`${kwhValue} kWh`, 28, 120);
 
-      // Status Indicator
+      // Status Indicator with soft glow container
+      const glowFactor = (Math.sin(time * 2.2) + 1) / 2;
+      lcdCtx.save();
+      lcdCtx.fillStyle = `rgba(34, 197, 94, ${0.12 + glowFactor * 0.12})`;
+      lcdCtx.strokeStyle = `rgba(34, 197, 94, ${0.4 + glowFactor * 0.35})`;
+      lcdCtx.lineWidth = 1.5;
+      if (typeof lcdCtx.roundRect === 'function') {
+        lcdCtx.beginPath();
+        lcdCtx.roundRect(24, 142, 464, 38, 6);
+        lcdCtx.fill();
+        lcdCtx.stroke();
+      } else {
+        lcdCtx.fillRect(24, 142, 464, 38);
+        lcdCtx.strokeRect(24, 142, 464, 38);
+      }
+
+      // Luminous verified reading text
+      lcdCtx.shadowColor = 'rgba(34, 197, 94, 0.85)';
+      lcdCtx.shadowBlur = 8 + glowFactor * 6;
       lcdCtx.fillStyle = '#22c55e';
       lcdCtx.font = 'bold 22px sans-serif';
-      lcdCtx.fillText('● AUDIT VERIFIED [NEPRA A1-R]', 28, 168);
+      lcdCtx.fillText('● AUDIT VERIFIED [NEPRA A1-R]', 36, 168);
+      lcdCtx.restore();
 
       // Voltage & Frequency ticker
       lcdCtx.fillStyle = '#f59e0b';
@@ -155,6 +174,11 @@ export const HeroEnergyCanvas: React.FC<HeroEnergyCanvasProps> = () => {
     const ledGreenMesh = new THREE.Mesh(ledGreenGeo, ledGreenMat);
     ledGreenMesh.position.set(0.55, 1.2, 0.48);
     meterGroup.add(ledGreenMesh);
+
+    // Soft Verified Reading Glow Light
+    const verifiedLight = new THREE.PointLight(0x22c55e, 0.8, 3.0);
+    verifiedLight.position.set(0, 0.5, 0.8);
+    meterGroup.add(verifiedLight);
 
     // Metallic Spinning Disc Simulation (Lower Chamber)
     const discGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32);
@@ -366,6 +390,7 @@ export const HeroEnergyCanvas: React.FC<HeroEnergyCanvasProps> = () => {
     // Animation Loop
     let animationFrameId: number;
     let clock = new THREE.Clock();
+    let frameCount = 0;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
@@ -375,10 +400,22 @@ export const HeroEnergyCanvas: React.FC<HeroEnergyCanvasProps> = () => {
       targetX += (mouseX * 0.45 - targetX) * 0.05;
       targetY += (mouseY * 0.35 - targetY) * 0.05;
 
-      // Meter subtle bobbing and rotating toward mouse
-      mainGroup.rotation.y = targetX * 0.8 + Math.sin(elapsedTime * 0.5) * 0.08;
-      mainGroup.rotation.x = -targetY * 0.5 + Math.cos(elapsedTime * 0.6) * 0.05;
-      mainGroup.position.y = Math.sin(elapsedTime * 1.2) * 0.12;
+      // Group overall parallax and subtle float
+      mainGroup.rotation.y = targetX * 0.75;
+      mainGroup.rotation.x = -targetY * 0.45;
+      mainGroup.position.y = Math.sin(elapsedTime * 1.0) * 0.08;
+
+      // 1. Subtle, continuous rotation for the 3D electricity meter
+      meterGroup.rotation.y = Math.sin(elapsedTime * 0.45) * 0.12 + Math.cos(elapsedTime * 0.22) * 0.04;
+      meterGroup.rotation.x = Math.sin(elapsedTime * 0.35) * 0.035;
+      meterGroup.rotation.z = Math.cos(elapsedTime * 0.4) * 0.015;
+
+      // 2. Gentle floating motion for the audit report beside the meter
+      billGroup.position.y = 0.3 + Math.sin(elapsedTime * 0.85) * 0.08;
+      billGroup.position.x = 1.5 + Math.sin(elapsedTime * 0.5) * 0.03;
+      billGroup.rotation.y = -0.32 + Math.sin(elapsedTime * 0.65) * 0.04;
+      billGroup.rotation.z = Math.sin(elapsedTime * 0.55 + 0.5) * 0.025;
+      billGroup.rotation.x = Math.cos(elapsedTime * 0.7) * 0.02;
 
       // Spinning calibration disc
       discMesh.rotation.z += 0.035;
@@ -387,22 +424,31 @@ export const HeroEnergyCanvas: React.FC<HeroEnergyCanvasProps> = () => {
       const ledIntensity = (Math.sin(elapsedTime * 5.0) > 0.7) ? 1.0 : 0.15;
       (ledMesh.material as THREE.MeshBasicMaterial).color.setHex(ledIntensity > 0.5 ? 0xff0055 : 0x4a0418);
 
-      // Rotating Hologram Rings
-      ringMesh.rotation.z += 0.008;
-      ring2Mesh.rotation.x += 0.006;
+      // 3. Soft glow effect when the meter displays verified reading
+      const glowPulse = 0.5 + Math.sin(elapsedTime * 2.2) * 0.35;
+      verifiedLight.intensity = Math.max(0.2, glowPulse);
+      const greenScale = 1.0 + Math.sin(elapsedTime * 2.2) * 0.12;
+      ledGreenMesh.scale.set(greenScale, greenScale, greenScale);
 
-      // Floating bill hover
-      billGroup.position.y = 0.3 + Math.cos(elapsedTime * 1.5) * 0.09;
+      // 4. Slow, smooth movement for blue and yellow energy paths
+      ringMesh.rotation.z = elapsedTime * 0.14;
+      ringMesh.rotation.x = (Math.PI / 3) + Math.sin(elapsedTime * 0.4) * 0.05;
+      ringMesh.rotation.y = Math.cos(elapsedTime * 0.35) * 0.04;
+
+      ring2Mesh.rotation.z = -elapsedTime * 0.11;
+      ring2Mesh.rotation.y = (Math.PI / 4) + Math.sin(elapsedTime * 0.38 + 1.2) * 0.05;
+      ring2Mesh.rotation.x = Math.cos(elapsedTime * 0.42) * 0.035;
 
       // Particles slow drift
       particleSystem.rotation.y = elapsedTime * 0.04;
       particleSystem.rotation.x = elapsedTime * 0.02;
 
-      // Periodic LCD display refresh
-      if (Math.floor(elapsedTime * 10) % 20 === 0) {
+      // Smooth LCD display refresh for glowing verified indicator (every 3 frames ~ 20fps)
+      if (frameCount % 3 === 0) {
         drawLcd(elapsedTime);
         lcdTexture.needsUpdate = true;
       }
+      frameCount++;
 
       renderer.render(scene, camera);
     };
