@@ -1,4 +1,9 @@
 export type FindingCategory =
+  | 'Verified – No Calculation Error'
+  | 'Possible Discrepancy'
+  | 'Confirmed Calculation Error'
+  | 'Needs Tariff Verification'
+  // Backward compatibility
   | 'Verified Calculation Error'
   | 'Potential Anomaly'
   | 'No Significant Issue Detected'
@@ -18,6 +23,7 @@ export interface MeterReading {
 
 export interface ItemizedCharges {
   cost_of_electricity: number;
+  fixed_charges?: number;
   meter_rent: number;
   fuel_price_adjustment: number;
   fc_surcharge: number;
@@ -60,6 +66,11 @@ export interface ExtractedBillData {
   net_payable_within_due_date: number;
   late_payment_surcharge: number;
   amount_payable_after_due_date: number;
+  late_payment_surcharge_5pct?: number;
+  amount_payable_with_5pct_lps?: number;
+  grace_period_due_date?: string;
+  late_payment_surcharge_10pct?: number;
+  amount_payable_with_10pct_lps?: number;
   history: HistoricalMonth[];
   raw_ocr_notes?: string;
   extraction_confidence: number;
@@ -74,6 +85,13 @@ export interface InvestigationFinding {
   title: string;
   description: string;
   discrepancy_amount?: number;
+  original_bill_value?: string;
+  independently_calculated_value?: string;
+  difference?: string;
+  calculation_steps?: string;
+  bill_evidence?: string;
+  tariff_rule?: string;
+  recommended_action?: string;
   supporting_evidence: string[];
   confidence: number;
 }
@@ -139,6 +157,11 @@ export interface InvestigationReport {
   net_payable_within_due_date?: number;
   late_payment_surcharge?: number;
   amount_payable_after_due_date?: number;
+  late_payment_surcharge_5pct?: number;
+  amount_payable_with_5pct_lps?: number;
+  grace_period_due_date?: string;
+  late_payment_surcharge_10pct?: number;
+  amount_payable_with_10pct_lps?: number;
   overall_category: FindingCategory;
   overall_confidence: number;
   executive_summary: string;

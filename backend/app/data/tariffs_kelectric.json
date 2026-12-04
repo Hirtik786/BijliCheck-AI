@@ -1,17 +1,19 @@
 {
-  "source": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications)",
+  "source": "NEPRA Uniform Tariff & K-Electric Tariff Schedule (S.R.O. Notifications 2024-2026)",
   "effective_date": "2024-2026",
-  "disclaimers": "Tariffs are governed by NEPRA determination and Federal Government notifications. Fuel Price Adjustments (FPA) vary monthly.",
+  "disclaimers": "Tariffs are governed by NEPRA determination and Federal Government notifications. Fuel Price Adjustments (FPA) and Uniform Quarterly Adjustments (QTA) vary monthly by regulatory notification.",
   "surcharges": {
     "fc_surcharge_per_unit": 3.23,
     "tv_license_fee_domestic": 35.00,
     "sales_tax_rate": 0.18,
     "electricity_duty_rate": 0.015,
     "advance_tax_threshold_amount": 25000.0,
-    "advance_tax_rate": 0.075
+    "advance_tax_rate": 0.075,
+    "fixed_charges_per_kw_domestic": 350.00
   },
   "residential": {
     "protected_eligibility_criteria": "Continuous consumption <= 200 units for the preceding 6 consecutive billing months.",
+    "fixed_charges_per_kw": 350.00,
     "protected_slabs": [
       {
         "min_units": 1,
@@ -36,50 +38,50 @@
       {
         "min_units": 1,
         "max_units": 100,
-        "base_rate": 16.48,
+        "base_rate": 23.59,
         "slab_name": "Unprotected 1-100 units"
       },
       {
         "min_units": 101,
         "max_units": 200,
-        "base_rate": 22.95,
+        "base_rate": 30.07,
         "slab_name": "Unprotected 101-200 units"
       },
       {
         "min_units": 201,
         "max_units": 300,
-        "base_rate": 27.14,
-        "slab_name": "Unprotected 201-300 units"
+        "base_rate": 33.10,
+        "slab_name": "Variable Upto 300 Units"
       },
       {
         "min_units": 301,
         "max_units": 400,
-        "base_rate": 32.03,
-        "slab_name": "Unprotected 301-400 units"
+        "base_rate": 39.15,
+        "slab_name": "Variable Upto 400 Units"
       },
       {
         "min_units": 401,
         "max_units": 500,
-        "base_rate": 35.24,
-        "slab_name": "Unprotected 401-500 units"
+        "base_rate": 41.36,
+        "slab_name": "Variable Upto 500 Units"
       },
       {
         "min_units": 501,
         "max_units": 600,
-        "base_rate": 36.66,
-        "slab_name": "Unprotected 501-600 units"
+        "base_rate": 42.78,
+        "slab_name": "Variable Upto 600 Units"
       },
       {
         "min_units": 601,
         "max_units": 700,
-        "base_rate": 37.80,
-        "slab_name": "Unprotected 601-700 units"
+        "base_rate": 43.92,
+        "slab_name": "Variable Upto 700 Units"
       },
       {
         "min_units": 701,
         "max_units": null,
-        "base_rate": 42.72,
-        "slab_name": "Unprotected 701+ units"
+        "base_rate": 48.84,
+        "slab_name": "Variable Above 700 Units"
       }
     ],
     "time_of_use": {

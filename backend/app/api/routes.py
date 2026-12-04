@@ -166,7 +166,7 @@ async def get_sample_bills():
             "units": 145,
             "amount_pkr": 2140,
             "description": "Standard domestic consumer within protected 200-unit slab. Clean calculations and no anomalies.",
-            "expected_verdict": "No Significant Issue Detected"
+            "expected_verdict": "Verified – No Calculation Error"
         },
         {
             "id": "sample-calc-error",
@@ -176,7 +176,7 @@ async def get_sample_bills():
             "units": 380,
             "amount_pkr": 17500,
             "description": "Real arithmetic discrepancy: 350 actual units vs 380 billed, plus Rs. 1,465 addition mismatch.",
-            "expected_verdict": "Verified Calculation Error"
+            "expected_verdict": "Confirmed Calculation Error"
         },
         {
             "id": "sample-slab-jump",
@@ -186,7 +186,7 @@ async def get_sample_bills():
             "units": 205,
             "amount_pkr": 7030,
             "description": "Consumer crossed 200-unit protected boundary by only 5 units, triggering unprotected rates and 18% GST.",
-            "expected_verdict": "Potential Anomaly"
+            "expected_verdict": "Possible Discrepancy"
         }
     ]
 

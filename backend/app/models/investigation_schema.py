@@ -10,10 +10,31 @@ from .bill_schema import ExtractedBillData
 
 
 class FindingCategory(str, Enum):
-    VERIFIED_CALCULATION_ERROR = "Verified Calculation Error"
-    POTENTIAL_ANOMALY = "Potential Anomaly"
-    NO_SIGNIFICANT_ISSUE_DETECTED = "No Significant Issue Detected"
-    INSUFFICIENT_INFORMATION = "Insufficient Information"
+    VERIFIED_NO_ERROR = "Verified – No Calculation Error"
+    POSSIBLE_DISCREPANCY = "Possible Discrepancy"
+    CONFIRMED_CALCULATION_ERROR = "Confirmed Calculation Error"
+    NEEDS_TARIFF_VERIFICATION = "Needs Tariff Verification"
+
+    @classmethod
+    def _missing_(cls, value):
+        # Backward compatibility with previous schema labels
+        val_str = str(value).lower()
+        if "no significant" in val_str or "no error" in val_str or "verified - no" in val_str or "verified – no" in val_str:
+            return cls.VERIFIED_NO_ERROR
+        if "potential anomaly" in val_str or "discrepancy" in val_str:
+            return cls.POSSIBLE_DISCREPANCY
+        if "verified calculation error" in val_str or "confirmed" in val_str:
+            return cls.CONFIRMED_CALCULATION_ERROR
+        if "insufficient" in val_str or "tariff" in val_str:
+            return cls.NEEDS_TARIFF_VERIFICATION
+        return cls.POSSIBLE_DISCREPANCY
+
+# Backward compatibility aliases
+FindingCategory.VERIFIED_CALCULATION_ERROR = FindingCategory.CONFIRMED_CALCULATION_ERROR  # type: ignore
+FindingCategory.POTENTIAL_ANOMALY = FindingCategory.POSSIBLE_DISCREPANCY  # type: ignore
+FindingCategory.NO_SIGNIFICANT_ISSUE_DETECTED = FindingCategory.VERIFIED_NO_ERROR  # type: ignore
+FindingCategory.INSUFFICIENT_INFORMATION = FindingCategory.NEEDS_TARIFF_VERIFICATION  # type: ignore
+
 
 
 class FindingSeverity(str, Enum):
@@ -31,6 +52,16 @@ class InvestigationFinding(BaseModel):
     title: str = Field(..., description="Short descriptive title of finding")
     description: str = Field(..., description="Detailed explanation of the observation")
     discrepancy_amount: Optional[float] = Field(None, description="Discrepancy in PKR if quantifiable")
+    
+    # Mathematical proof and verification fields
+    original_bill_value: Optional[str] = Field(None, description="Original bill value or charge")
+    independently_calculated_value: Optional[str] = Field(None, description="Independently calculated value")
+    difference: Optional[str] = Field(None, description="Difference between bill and calculation")
+    calculation_steps: Optional[str] = Field(None, description="Formula or calculation steps used")
+    bill_evidence: Optional[str] = Field(None, description="Specific bill section or line item evidence")
+    tariff_rule: Optional[str] = Field(None, description="Applicable NEPRA tariff rule or regulatory citation")
+    recommended_action: Optional[str] = Field(None, description="Recommended action for consumer")
+    
     supporting_evidence: List[str] = Field(default_factory=list, description="Formula, readings, or regulatory clauses")
     confidence: float = Field(0.9, description="Confidence score 0.0 - 1.0")
 
@@ -100,6 +131,13 @@ class InvestigationReport(BaseModel):
     net_payable_within_due_date: Optional[float] = Field(None, description="Net amount payable within due date")
     late_payment_surcharge: Optional[float] = Field(None, description="Late payment surcharge amount")
     amount_payable_after_due_date: Optional[float] = Field(None, description="Total amount payable after due date")
+    
+    # Multi-tier Late Payment Breakdown
+    late_payment_surcharge_5pct: Optional[float] = Field(None, description="5% LPS during grace period")
+    amount_payable_with_5pct_lps: Optional[float] = Field(None, description="Payable during grace period with 5% LPS")
+    grace_period_due_date: Optional[str] = Field(None, description="Grace period date range, e.g. 24-Sep-26 to 26-Sep-26")
+    late_payment_surcharge_10pct: Optional[float] = Field(None, description="10% LPS after grace period")
+    amount_payable_with_10pct_lps: Optional[float] = Field(None, description="Payable after grace period with 10% LPS")
     
     # Core Verdict
     overall_category: FindingCategory = Field(..., description="Dominant classification")

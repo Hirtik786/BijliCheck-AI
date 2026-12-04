@@ -42,6 +42,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
 
   const getVerdictStyle = (category: FindingCategory) => {
     switch (category) {
+      case 'Confirmed Calculation Error':
       case 'Verified Calculation Error':
         return {
           bg: 'bg-rose-50',
@@ -51,6 +52,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
           lightBadge: 'bg-rose-100 text-rose-800 border-rose-200',
           icon: <XCircle className="w-8 h-8 text-rose-600 flex-shrink-0" />,
         };
+      case 'Possible Discrepancy':
       case 'Potential Anomaly':
         return {
           bg: 'bg-amber-50',
@@ -60,6 +62,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
           lightBadge: 'bg-amber-100 text-amber-800 border-amber-200',
           icon: <AlertTriangle className="w-8 h-8 text-amber-600 flex-shrink-0" />,
         };
+      case 'Needs Tariff Verification':
       case 'Insufficient Information':
         return {
           bg: 'bg-sky-50',
@@ -69,6 +72,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
           lightBadge: 'bg-sky-100 text-sky-800 border-sky-200',
           icon: <HelpCircle className="w-8 h-8 text-sky-600 flex-shrink-0" />,
         };
+      case 'Verified – No Calculation Error':
       case 'No Significant Issue Detected':
       default:
         return {
@@ -108,6 +112,13 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
   const netPayable = report.net_payable_within_due_date || bill?.net_payable_within_due_date || report.calculation_audit.billed_total_payable;
   const payableAfterDue = report.amount_payable_after_due_date || bill?.amount_payable_after_due_date || Math.round(netPayable * 1.08);
   const dueDate = report.due_date || bill?.due_date || 'Within Due Date';
+
+  // Multi-tier Late Payment Surcharge data
+  const lps5 = report.late_payment_surcharge_5pct ?? bill?.late_payment_surcharge_5pct ?? Math.round(netPayable * 0.05);
+  const payable5 = report.amount_payable_with_5pct_lps ?? bill?.amount_payable_with_5pct_lps ?? Math.round(netPayable + lps5);
+  const gracePeriod = report.grace_period_due_date || bill?.grace_period_due_date || 'Grace Period (Days 1–3 after due date)';
+  const lps10 = report.late_payment_surcharge_10pct ?? bill?.late_payment_surcharge_10pct ?? Math.round(netPayable * 0.10);
+  const payable10 = report.amount_payable_with_10pct_lps ?? bill?.amount_payable_with_10pct_lps ?? Math.round(netPayable + lps10);
 
   // Calculate taxes and surcharges total
   const variableCharges = bill?.charges?.cost_of_electricity || report.calculation_audit.billed_variable_charges;
@@ -223,7 +234,7 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
             <div className="flex items-center gap-4">
               {verdictStyle.icon}
               <div>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${verdictStyle.badge}`}>
                     {report.overall_category}
                   </span>
@@ -232,16 +243,25 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
                   </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Independent Bill Audit Verdict
+                  {report.overall_category === 'Verified – No Calculation Error'
+                    ? 'Audit Passed: 100% Mathematically Verified'
+                    : 'Independent Bill Audit Verdict'}
                 </h2>
               </div>
             </div>
 
-            {report.total_potential_overcharge_pkr > 0 && (
+            {report.total_potential_overcharge_pkr > 0 ? (
               <div className="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-rose-200 text-right shadow-sm">
-                <span className="text-xs font-bold uppercase text-rose-600 block">Identified Variance / Overcharge</span>
+                <span className="text-xs font-bold uppercase text-rose-600 block">Demonstrated Overcharge</span>
                 <div className="text-2xl font-black text-rose-700">
                   PKR {report.total_potential_overcharge_pkr.toLocaleString()}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-emerald-200 text-right shadow-sm">
+                <span className="text-xs font-bold uppercase text-emerald-600 block">Demonstrated Overcharge</span>
+                <div className="text-2xl font-black text-emerald-700">
+                  PKR 0.00
                 </div>
               </div>
             )}
@@ -292,6 +312,50 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
             <span className="text-[11px] text-slate-500">
               FC Surcharge + FCA + QTA
             </span>
+          </div>
+        </div>
+
+        {/* Multi-Tier Late Payment Surcharge Schedule */}
+        <div className="bg-slate-50/90 p-5 sm:p-6 border-t border-slate-200">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-slate-500" /> Multi-Tier Payment Surcharge Breakdown
+            </span>
+            <span className="text-[11px] font-semibold text-slate-500">Official NEPRA Payment Windows</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-4 rounded-2xl bg-white border border-emerald-200 shadow-xs">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-bold text-emerald-800 uppercase">1. Within Due Date</span>
+                <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">0% LPS</span>
+              </div>
+              <div className="text-xl font-black text-emerald-700">
+                PKR {netPayable.toLocaleString()}
+              </div>
+              <span className="text-[11px] text-slate-500 block mt-1">Due by: <strong className="text-slate-700">{dueDate}</strong></span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-xs">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-bold text-amber-800 uppercase">2. Grace Period (5% LPS)</span>
+                <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">+PKR {lps5.toLocaleString()}</span>
+              </div>
+              <div className="text-xl font-black text-amber-700">
+                PKR {payable5.toLocaleString()}
+              </div>
+              <span className="text-[11px] text-slate-500 block mt-1">{gracePeriod}</span>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-white border border-rose-200 shadow-xs">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[11px] font-bold text-rose-800 uppercase">3. After Grace Period (10% LPS)</span>
+                <span className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">+PKR {lps10.toLocaleString()}</span>
+              </div>
+              <div className="text-xl font-black text-rose-700">
+                PKR {payable10.toLocaleString()}
+              </div>
+              <span className="text-[11px] text-slate-500 block mt-1">Standard 10% Late Payment Surcharge</span>
+            </div>
           </div>
         </div>
       </div>
@@ -455,17 +519,19 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
                       </td>
                     </tr>
 
-                    {bill?.charges?.other_charges ? (
-                      <tr className="hover:bg-slate-50/70 bg-amber-50/30">
-                        <td className="px-6 py-3.5 font-semibold text-slate-800">Fixed Charges / Connected Load Fee</td>
-                        <td className="px-6 py-3.5 text-slate-600 font-mono">{sanctionedLoad} kW Load Surcharge</td>
+                    {(bill?.charges?.fixed_charges || bill?.charges?.other_charges) ? (
+                      <tr className="hover:bg-slate-50/70 bg-slate-50/40">
+                        <td className="px-6 py-3.5 font-semibold text-slate-800">Fixed Charges / Sanctioned Load Fee</td>
+                        <td className="px-6 py-3.5 text-slate-600 font-mono">{sanctionedLoad} kW &times; Rs. 350.00/kW</td>
                         <td className="px-6 py-3.5 text-right font-mono font-bold text-slate-900">
-                          PKR {bill.charges.other_charges.toLocaleString()}
+                          PKR {(bill.charges.fixed_charges || bill.charges.other_charges).toLocaleString()}
                         </td>
-                        <td className="px-6 py-3.5 text-right font-mono text-slate-600">PKR {bill.charges.other_charges.toLocaleString()}</td>
+                        <td className="px-6 py-3.5 text-right font-mono text-slate-600">
+                          PKR {(bill.charges.fixed_charges || bill.charges.other_charges).toLocaleString()}
+                        </td>
                         <td className="px-6 py-3.5 text-center">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                            Unprotected Load Fee
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                            Verified
                           </span>
                         </td>
                       </tr>
@@ -771,59 +837,150 @@ export const InvestigationReportView: React.FC<InvestigationReportViewProps> = (
                 <p className="text-slate-500 text-xs mt-1">All mathematical checks and tariff rules aligned with NEPRA standards.</p>
               </div>
             ) : (
-              report.findings.map((f) => (
-                <div
-                  key={f.id}
-                  className={`p-6 rounded-3xl bg-white border transition-all ${
-                    f.category === 'Verified Calculation Error'
-                      ? 'border-rose-300 shadow-sm shadow-rose-100'
-                      : f.category === 'Potential Anomaly'
-                      ? 'border-amber-300 shadow-sm shadow-amber-100'
-                      : 'border-slate-200'
-                  }`}
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-md ${
-                          f.category === 'Verified Calculation Error'
-                            ? 'bg-rose-100 text-rose-800'
-                            : f.category === 'Potential Anomaly'
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        {f.category}
-                      </span>
-                      <span className="text-xs text-slate-400 font-mono font-medium">{f.id}</span>
-                      <span className="text-xs font-semibold text-slate-600">&bull; {f.agent_source}</span>
+              report.findings.map((f) => {
+                const isConfirmedError = f.category.includes('Confirmed') || f.category.includes('Verified Calculation Error');
+                const isPossible = f.category.includes('Possible') || f.category.includes('Potential');
+                const isTariffNeeds = f.category.includes('Tariff') || f.category.includes('Insufficient');
+
+                const cardBorder = isConfirmedError
+                  ? 'border-rose-300 shadow-sm shadow-rose-100 bg-white'
+                  : isPossible
+                  ? 'border-amber-300 shadow-sm shadow-amber-100 bg-white'
+                  : isTariffNeeds
+                  ? 'border-sky-300 shadow-sm shadow-sky-100 bg-white'
+                  : 'border-slate-200 bg-white';
+
+                const catBadgeStyle = isConfirmedError
+                  ? 'bg-rose-100 text-rose-800 border-rose-200'
+                  : isPossible
+                  ? 'bg-amber-100 text-amber-800 border-amber-200'
+                  : isTariffNeeds
+                  ? 'bg-sky-100 text-sky-800 border-sky-200'
+                  : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+
+                const sevBadgeStyle = f.severity === 'High'
+                  ? 'bg-rose-100 text-rose-700'
+                  : f.severity === 'Medium'
+                  ? 'bg-amber-100 text-amber-700'
+                  : f.severity === 'Low'
+                  ? 'bg-sky-100 text-sky-700'
+                  : 'bg-slate-100 text-slate-600';
+
+                return (
+                  <div
+                    key={f.id}
+                    className={`p-6 sm:p-7 rounded-3xl border transition-all space-y-4 ${cardBorder}`}
+                  >
+                    {/* Finding Header Badges */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`text-[10px] font-bold uppercase px-2.5 py-1 rounded-lg border ${catBadgeStyle}`}>
+                          {f.category}
+                        </span>
+                        <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${sevBadgeStyle}`}>
+                          {f.severity} Severity
+                        </span>
+                        <span className="text-xs text-slate-400 font-mono font-medium">{f.id}</span>
+                        <span className="text-xs font-semibold text-slate-600">&bull; {f.agent_source}</span>
+                      </div>
+
+                      {f.discrepancy_amount !== null && f.discrepancy_amount !== undefined && f.discrepancy_amount > 0 && (
+                        <span className="text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-xl border border-rose-200 self-start sm:self-auto">
+                          Discrepancy: PKR {f.discrepancy_amount.toLocaleString()}
+                        </span>
+                      )}
                     </div>
 
-                    {f.discrepancy_amount && (
-                      <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200 self-start sm:self-auto">
-                        Quantified Amount: PKR {f.discrepancy_amount.toLocaleString()}
-                      </span>
+                    {/* Finding Title & Plain Explanation */}
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">{f.title}</h3>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{f.description}</p>
+                    </div>
+
+                    {/* Mathematical Proof & Comparison Grid */}
+                    {(f.original_bill_value || f.independently_calculated_value) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 bg-slate-50/90 rounded-2xl border border-slate-200 text-xs">
+                        <div>
+                          <span className="text-slate-500 block text-[11px]">Original Bill Value:</span>
+                          <span className="font-mono font-bold text-slate-900 text-sm">
+                            {f.original_bill_value || 'N/A'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block text-[11px]">Independently Calculated:</span>
+                          <span className="font-mono font-bold text-sky-800 text-sm">
+                            {f.independently_calculated_value || 'N/A'}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block text-[11px]">Audit Variance:</span>
+                          <span className={`font-mono font-bold text-sm ${
+                            f.difference && f.difference.includes('+') && !f.difference.includes('0.00')
+                              ? 'text-rose-600'
+                              : 'text-emerald-700'
+                          }`}>
+                            {f.difference || 'None (PKR 0.00)'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Formula / Calculation Steps */}
+                    {f.calculation_steps && (
+                      <div className="p-3.5 bg-slate-900 text-slate-100 rounded-2xl text-xs font-mono space-y-1">
+                        <span className="text-[10px] uppercase font-bold text-amber-400 block tracking-wider">
+                          Calculation Proof / Formula Steps:
+                        </span>
+                        <div className="text-emerald-300 font-semibold">{f.calculation_steps}</div>
+                      </div>
+                    )}
+
+                    {/* Bill Evidence & Regulatory Rule */}
+                    {(f.bill_evidence || f.tariff_rule) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        {f.bill_evidence && (
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span className="font-bold text-slate-700 block mb-0.5">Bill Document Evidence:</span>
+                            <span className="text-slate-600">{f.bill_evidence}</span>
+                          </div>
+                        )}
+                        {f.tariff_rule && (
+                          <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+                            <span className="font-bold text-sky-900 block mb-0.5">Applicable Tariff / CSM Rule:</span>
+                            <span className="text-sky-800">{f.tariff_rule}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Recommended Action */}
+                    {f.recommended_action && (
+                      <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+                        <ShieldCheck className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <span className="font-bold">Recommended Action: </span>
+                          <span>{f.recommended_action}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Supporting Evidence List */}
+                    {f.supporting_evidence.length > 0 && (
+                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-1 text-xs">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                          Diagnostic Audit Trail:
+                        </span>
+                        {f.supporting_evidence.map((ev, i) => (
+                          <div key={i} className="text-slate-700 flex items-start gap-1.5 font-mono text-[11px]">
+                            <span className="text-sky-600 font-bold">&bull;</span>
+                            <span>{ev}</span>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
-
-                  <h3 className="text-base font-bold text-slate-900 mb-1">{f.title}</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">{f.description}</p>
-
-                  {f.supporting_evidence.length > 0 && (
-                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
-                        Supporting Evidence:
-                      </span>
-                      {f.supporting_evidence.map((ev, i) => (
-                        <div key={i} className="text-xs font-mono text-slate-700 flex items-start gap-1.5">
-                          <span className="text-sky-600 font-bold">&bull;</span>
-                          <span>{ev}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}

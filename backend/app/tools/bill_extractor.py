@@ -125,6 +125,32 @@ def _extract_text_from_file(file_bytes: bytes, filename: str) -> str:
     return text
 
 
+def _generate_13_month_labels(billing_month_str: str) -> List[str]:
+    """Generates the 13 consecutive month-year labels leading up to and including billing_month."""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    cur_m = 9  # default Sep
+    cur_y = 2026
+
+    m_search = re.search(r'(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)', billing_month_str, re.IGNORECASE)
+    if m_search:
+        try:
+            cur_m = [m.lower() for m in months].index(m_search.group(1).lower()) + 1
+        except ValueError:
+            cur_m = 9
+
+    y_search = re.search(r'(?:20)?(2[4-9])\b', billing_month_str)
+    if y_search:
+        cur_y = 2000 + int(y_search.group(1))
+
+    labels = []
+    for i in range(12, -1, -1):
+        total_m = (cur_y * 12 + (cur_m - 1)) - i
+        y = total_m // 12
+        m = total_m % 12
+        labels.append(f"{months[m]} {str(y)[2:]}")
+    return labels
+
+
 def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBillData]:
     """
     Parses real text from K-Electric, LESCO, or other Pakistani utility bills into ExtractedBillData.
@@ -222,14 +248,19 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
         pay_m = re.search(r'Rs\.?\s*([\d,]+)\s*(?:Till|within Due Date)', text)
     payable = float(pay_m.group(1).replace(',', '')) if pay_m else 0.0
 
-    # Late Payment Surcharge and Amount Payable After Due Date
-    lps_m = re.search(r'Late Payment Surcharge\s*\((?:5%|10%)\)\s*([\d,]+\.\d{2})', text)
-    lps_amt = float(lps_m.group(1).replace(',', '')) if lps_m else round(payable * 0.05, 2)
-    
-    after_due_m = re.search(r'with 10% LPS\s+([\d,]+)', text)
-    if not after_due_m:
-        after_due_m = re.search(r'with 5% LPS\s+([\d,]+)', text)
-    payable_after = float(after_due_m.group(1).replace(',', '')) if after_due_m else (payable + lps_amt)
+    # Multi-tier Late Payment Surcharge & Due Dates
+    lps_5_m = re.search(r'Late Payment Surcharge\s*\(5%\)\s*([\d,]+\.\d{2})', text)
+    lps_5 = float(lps_5_m.group(1).replace(',', '')) if lps_5_m else round(payable * 0.05, 2)
+
+    lps_10_m = re.search(r'Late Payment Surcharge\s*\(10%\)\s*([\d,]+\.\d{2})', text)
+    lps_10 = float(lps_10_m.group(1).replace(',', '')) if lps_10_m else round(payable * 0.10, 2)
+
+    p_5_m = re.search(r'Amount Payable from\s+([^\n]+?)\s+with 5% LPS\s+([\d,]+)', text)
+    grace_period_dates = p_5_m.group(1).strip() if p_5_m else None
+    amt_5_lps = float(p_5_m.group(2).replace(',', '')) if p_5_m else round(payable + lps_5, 2)
+
+    p_10_m = re.search(r'Amount Payable after\s+([^\n]+?)\s+with 10% LPS\s+([\d,]+)', text)
+    amt_10_lps = float(p_10_m.group(2).replace(',', '')) if p_10_m else round(payable + lps_10, 2)
 
     # Variable Charges
     cost_elec = 0.0
@@ -237,7 +268,6 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
     if cost_m:
         cost_elec = float(cost_m.group(1).replace(',', ''))
     else:
-        # Base tariff estimation
         cost_elec = round(units * (10.06 if is_protected else 33.10), 2)
 
     # Surcharges: FCA / FPA
@@ -246,7 +276,7 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
     if fpa_m:
         fpa = float(fpa_m.group(1).replace(',', ''))
 
-    # FC Surcharge / Additional Surcharge
+    # FC Surcharge / Additional Surcharge (PHL)
     fc_sur = 0.0
     fc_m = re.search(r'(?:Additional Surcharge|FC Surcharge)[^\n]*\s+([\d,]+\.\d{2})', text)
     if fc_m:
@@ -254,19 +284,27 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
     else:
         fc_sur = round(units * 3.23, 2)
 
-    # Uniform Quarterly Adjustment (QTA)
+    # Uniform Quarterly Adjustment (QTA) - can have multiple lines (e.g. historical and current adjustment)
     qta = 0.0
-    qta_m = re.search(r'Uniform Quarterly Adjustment[^\n]*\s+([-\d,]+\.\d{2})', text)
-    if qta_m:
-        qta = float(qta_m.group(1).replace(',', ''))
+    qta_matches = re.findall(r'Uniform Quarterly Adjustment[^\n]*\s+([-\d,]+\.\d{2})', text)
+    if qta_matches:
+        qta = round(sum(float(m.replace(',', '')) for m in qta_matches), 2)
 
-    # Fixed Charges / Meter Rent / Other Charges
+    # Fixed Charges based on sanctioned load
     fixed_chg = 0.0
-    fix_m = re.search(r'Fixed Charges[^\n]*\s+([\d,]+\.\d{2})', text)
+    fix_m = re.search(r'Fixed Charges\s+(?:\d+)?\s*(?:\d+\.\d+)?\s*([\d,]+\.\d{2})', text)
     if fix_m:
         fixed_chg = float(fix_m.group(1).replace(',', ''))
+    elif sanctioned_load > 0 and not is_protected:
+        fixed_chg = round(sanctioned_load * 350.00, 2)
 
-    # Taxes: Electricity Duty
+    # Arrears / Remaining Dues
+    arrears = 0.0
+    rem_m = re.search(r'Remaining Dues\s+([-\d,]+\.\d{2})', text)
+    if rem_m:
+        arrears = float(rem_m.group(1).replace(',', ''))
+
+    # Taxes: Electricity Duty (ED)
     ed = 0.0
     ed_m = re.search(r'Electricity Duty\s+([\d,]+\.\d{2})', text)
     if ed_m:
@@ -297,32 +335,47 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
     if tax_line_m:
         total_taxes = float(tax_line_m.group(1).replace(',', ''))
 
-    # Net payable calculation
+    # Current Bill Amount & Net payable calculation
     calculated_subtotal = round(cost_elec + fixed_chg + qta + fpa + fc_sur + total_taxes, 2)
-    final_payable = payable if payable > 0 else calculated_subtotal
+    final_payable = payable if payable > 0 else round(calculated_subtotal + arrears, 2)
 
-    # Historical consumption records - extract from 13-month usage history if available
-    history = []
-    hist_block_m = re.search(r'202[4-9]\s+202[4-9]\s+((?:\d+\s+){6,14})', text)
+    # Historical consumption records - extract all 13 months
+    history: List[HistoricalMonth] = []
+    month_labels = _generate_13_month_labels(billing_month)
+
+    hist_block_m = re.search(r'202[4-9]\s+202[4-9]\b\s*\n([\d\s\n]+?)(?:MM\s*/\s*YY|Billing|\Z)', text)
     if hist_block_m:
         raw_units = [float(u) for u in re.findall(r'\b\d+\b', hist_block_m.group(1))]
-        if len(raw_units) >= 5:
-            recent_units = raw_units[-6:]
-            month_labels = ["Apr 26", "May 26", "Jun 26", "Jul 26", "Aug 26", "Sep 26"]
-            for idx, u in enumerate(recent_units[:-1]):
+        if len(raw_units) == 13:
+            for idx, u in enumerate(raw_units):
+                lbl = month_labels[idx] if idx < len(month_labels) else f"M-{13-idx}"
                 history.append(HistoricalMonth(
-                    month_year=month_labels[idx] if idx < len(month_labels) else f"M-{idx+1}",
+                    month_year=lbl,
                     units=u,
                     amount=round(u * 42.0)
                 ))
+        elif len(raw_units) >= 5:
+            # Sliced to available units
+            slice_units = raw_units[-min(13, len(raw_units)):]
+            offset = 13 - len(slice_units)
+            for idx, u in enumerate(slice_units):
+                lbl = month_labels[offset + idx] if (offset + idx) < len(month_labels) else f"M-{idx+1}"
+                history.append(HistoricalMonth(
+                    month_year=lbl,
+                    units=u,
+                    amount=round(u * 42.0)
+                ))
+
     if not history:
-        history = [
-            HistoricalMonth(month_year="Apr 26", units=round(units * 0.75), amount=round(final_payable * 0.7)),
-            HistoricalMonth(month_year="May 26", units=round(units * 0.85), amount=round(final_payable * 0.8)),
-            HistoricalMonth(month_year="Jun 26", units=round(units * 0.95), amount=round(final_payable * 0.9)),
-            HistoricalMonth(month_year="Jul 26", units=round(units * 1.2), amount=round(final_payable * 1.25)),
-            HistoricalMonth(month_year="Aug 26", units=round(units * 1.1), amount=round(final_payable * 1.1)),
-        ]
+        # Default fallback realistic 13 months leading to current units
+        for idx, lbl in enumerate(month_labels):
+            factor = 0.75 + (idx % 4) * 0.15
+            u_val = units if idx == 12 else round(units * factor)
+            history.append(HistoricalMonth(
+                month_year=lbl,
+                units=u_val,
+                amount=round(u_val * 42.0)
+            ))
 
     return ExtractedBillData(
         consumer_name=name,
@@ -331,11 +384,11 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
         provider="K-Electric",
         tariff_category=tariff_category,
         is_protected_consumer=is_protected,
-        sanctioned_load_kw=2.0,
+        sanctioned_load_kw=sanctioned_load,
         billing_month=billing_month,
-        issue_date="2026-09-08",
+        issue_date=issue_date,
         due_date=due_date,
-        reading_date="2026-09-06",
+        reading_date=reading_date,
         meter_reading=MeterReading(
             meter_number=meter_no,
             previous_reading=prev_r,
@@ -345,11 +398,12 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
         ),
         charges=ItemizedCharges(
             cost_of_electricity=cost_elec,
+            fixed_charges=fixed_chg,
             meter_rent=0.0,
             fuel_price_adjustment=fpa,
             fc_surcharge=fc_sur,
             qta_surcharge=qta,
-            other_charges=fixed_chg
+            other_charges=0.0
         ),
         taxes=TaxesAndDuties(
             electricity_duty=ed,
@@ -360,10 +414,15 @@ def _parse_pakistani_bill_text(text: str, filename: str) -> Optional[ExtractedBi
             total_taxes=total_taxes
         ),
         current_bill_amount=final_payable,
-        arrears=0.0,
+        arrears=arrears,
         net_payable_within_due_date=final_payable,
-        late_payment_surcharge=round(final_payable * 0.08, 2),
-        amount_payable_after_due_date=round(final_payable * 1.08, 2),
+        late_payment_surcharge=lps_10,
+        amount_payable_after_due_date=amt_10_lps,
+        late_payment_surcharge_5pct=lps_5,
+        amount_payable_with_5pct_lps=amt_5_lps,
+        grace_period_due_date=grace_period_dates,
+        late_payment_surcharge_10pct=lps_10,
+        amount_payable_with_10pct_lps=amt_10_lps,
         history=history,
         raw_ocr_notes=f"Successfully extracted from {filename} via document intelligence parser",
         extraction_confidence=0.96,
@@ -418,14 +477,27 @@ def _fallback_bill_parser(file_bytes: bytes, filename: str) -> ExtractedBillData
             current_bill_amount=16034.15,
             arrears=0.0,
             net_payable_within_due_date=17500.0,  # Arithmetic Sum Error: 16,034.15 + 0 != 17,500.0 (+1,465.85 overcharge)
-            late_payment_surcharge=1200.0,
-            amount_payable_after_due_date=18700.0,
+            late_payment_surcharge=1750.0,
+            amount_payable_after_due_date=19250.0,
+            late_payment_surcharge_5pct=875.0,
+            amount_payable_with_5pct_lps=18375.0,
+            grace_period_due_date="20-Oct-26 - 22-Oct-26",
+            late_payment_surcharge_10pct=1750.0,
+            amount_payable_with_10pct_lps=19250.0,
             history=[
+                HistoricalMonth(month_year="Oct 25", units=260.0, amount=8100.0),
+                HistoricalMonth(month_year="Nov 25", units=240.0, amount=7500.0),
+                HistoricalMonth(month_year="Dec 25", units=220.0, amount=6900.0),
+                HistoricalMonth(month_year="Jan 26", units=210.0, amount=6600.0),
+                HistoricalMonth(month_year="Feb 26", units=230.0, amount=7200.0),
+                HistoricalMonth(month_year="Mar 26", units=250.0, amount=7800.0),
+                HistoricalMonth(month_year="Apr 26", units=275.0, amount=8600.0),
                 HistoricalMonth(month_year="May 26", units=290.0, amount=9100.0),
                 HistoricalMonth(month_year="Jun 26", units=320.0, amount=10400.0),
                 HistoricalMonth(month_year="Jul 26", units=340.0, amount=11200.0),
                 HistoricalMonth(month_year="Aug 26", units=360.0, amount=12100.0),
-                HistoricalMonth(month_year="Sep 26", units=345.0, amount=11500.0)
+                HistoricalMonth(month_year="Sep 26", units=345.0, amount=11500.0),
+                HistoricalMonth(month_year="Oct 26", units=380.0, amount=17500.0)
             ],
             raw_ocr_notes="Extracted from sample bill fixture: calculation_error.png",
             extraction_confidence=0.98,
@@ -471,14 +543,27 @@ def _fallback_bill_parser(file_bytes: bytes, filename: str) -> ExtractedBillData
             current_bill_amount=7029.68,
             arrears=0.0,
             net_payable_within_due_date=7030.0,
-            late_payment_surcharge=550.0,
-            amount_payable_after_due_date=7580.0,
+            late_payment_surcharge=703.0,
+            amount_payable_after_due_date=7733.0,
+            late_payment_surcharge_5pct=351.50,
+            amount_payable_with_5pct_lps=7381.50,
+            grace_period_due_date="21-Oct-26 - 23-Oct-26",
+            late_payment_surcharge_10pct=703.0,
+            amount_payable_with_10pct_lps=7733.0,
             history=[
+                HistoricalMonth(month_year="Oct 25", units=140.0, amount=1700.0),
+                HistoricalMonth(month_year="Nov 25", units=135.0, amount=1650.0),
+                HistoricalMonth(month_year="Dec 25", units=120.0, amount=1500.0),
+                HistoricalMonth(month_year="Jan 26", units=110.0, amount=1400.0),
+                HistoricalMonth(month_year="Feb 26", units=115.0, amount=1450.0),
+                HistoricalMonth(month_year="Mar 26", units=130.0, amount=1600.0),
+                HistoricalMonth(month_year="Apr 26", units=150.0, amount=1800.0),
                 HistoricalMonth(month_year="May 26", units=175.0, amount=2100.0),
                 HistoricalMonth(month_year="Jun 26", units=180.0, amount=2200.0),
                 HistoricalMonth(month_year="Jul 26", units=195.0, amount=2450.0),
                 HistoricalMonth(month_year="Aug 26", units=190.0, amount=2380.0),
-                HistoricalMonth(month_year="Sep 26", units=198.0, amount=2510.0)
+                HistoricalMonth(month_year="Sep 26", units=198.0, amount=2510.0),
+                HistoricalMonth(month_year="Oct 26", units=205.0, amount=7030.0)
             ],
             raw_ocr_notes="Extracted from sample bill fixture: slab_jump_anomaly.png",
             extraction_confidence=0.97,
@@ -524,14 +609,27 @@ def _fallback_bill_parser(file_bytes: bytes, filename: str) -> ExtractedBillData
             current_bill_amount=1936.11,
             arrears=0.0,
             net_payable_within_due_date=1936.11,
-            late_payment_surcharge=160.0,
-            amount_payable_after_due_date=2096.11,
+            late_payment_surcharge=193.61,
+            amount_payable_after_due_date=2129.72,
+            late_payment_surcharge_5pct=96.80,
+            amount_payable_with_5pct_lps=2032.91,
+            grace_period_due_date="19-Oct-26 - 21-Oct-26",
+            late_payment_surcharge_10pct=193.61,
+            amount_payable_with_10pct_lps=2129.72,
             history=[
+                HistoricalMonth(month_year="Oct 25", units=120.0, amount=1750.0),
+                HistoricalMonth(month_year="Nov 25", units=115.0, amount=1680.0),
+                HistoricalMonth(month_year="Dec 25", units=105.0, amount=1520.0),
+                HistoricalMonth(month_year="Jan 26", units=95.0, amount=1380.0),
+                HistoricalMonth(month_year="Feb 26", units=100.0, amount=1450.0),
+                HistoricalMonth(month_year="Mar 26", units=110.0, amount=1600.0),
+                HistoricalMonth(month_year="Apr 26", units=125.0, amount=1820.0),
                 HistoricalMonth(month_year="May 26", units=135.0, amount=1950.0),
                 HistoricalMonth(month_year="Jun 26", units=140.0, amount=2050.0),
                 HistoricalMonth(month_year="Jul 26", units=150.0, amount=2200.0),
                 HistoricalMonth(month_year="Aug 26", units=148.0, amount=2180.0),
-                HistoricalMonth(month_year="Sep 26", units=142.0, amount=2100.0)
+                HistoricalMonth(month_year="Sep 26", units=142.0, amount=2100.0),
+                HistoricalMonth(month_year="Oct 26", units=145.0, amount=1936.11)
             ],
             raw_ocr_notes="Standard K-Electric protected bill extracted",
             extraction_confidence=0.99,

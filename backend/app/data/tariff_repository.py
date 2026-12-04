@@ -44,34 +44,90 @@ class TariffRepository:
         
         return True, "Consumption remained <= 200 units across all 6 preceding months (Protected Consumer status)."
 
-    def calculate_variable_charges(self, units: float, is_protected: bool) -> Tuple[float, List[Dict[str, Any]]]:
+    def calculate_variable_charges(
+        self,
+        units: float,
+        is_protected: bool,
+        billed_rate: Optional[float] = None
+    ) -> Tuple[float, List[Dict[str, Any]]]:
         """
-        Calculates progressive slab charges for residential consumers.
+        Calculates base energy charges for residential consumers.
+        For Protected consumers: progressive slab rates (1-50 @ 3.95, 51-100 @ 7.74, 101-200 @ 10.06).
+        For Unprotected consumers: In NEPRA/K-Electric tariff determination, non-TOU unprotected
+        consumption in a designated slab bracket (e.g. 201-300 kWh @ 33.10) applies across all units
+        or progressively depending on the billing mode.
         Returns: (total_cost, slab_breakdown)
         """
         if units <= 0:
             return 0.0, []
 
         breakdown = []
-        slabs = (
-            self.data["residential"]["protected_slabs"]
-            if is_protected
-            else self.data["residential"]["unprotected_slabs"]
-        )
 
+        if is_protected:
+            # Protected consumers always use progressive slabs (1-50, 51-100, 101-200)
+            slabs = self.data["residential"]["protected_slabs"]
+            remaining_units = units
+            total_cost = 0.0
+
+            for slab in slabs:
+                min_u = slab["min_units"]
+                max_u = slab["max_units"]
+                rate = slab["base_rate"]
+                name = slab["slab_name"]
+
+                slab_capacity = (max_u - min_u + 1) if max_u is not None else float("inf")
+                if remaining_units <= 0:
+                    break
+
+                units_in_this_slab = min(remaining_units, slab_capacity)
+                slab_cost = units_in_this_slab * rate
+                total_cost += slab_cost
+
+                breakdown.append({
+                    "slab_range": name,
+                    "units": round(units_in_this_slab, 2),
+                    "rate_per_unit": rate,
+                    "cost": round(slab_cost, 2)
+                })
+                remaining_units -= units_in_this_slab
+
+            return round(total_cost, 2), breakdown
+
+        # Unprotected Consumer:
+        unprotected_slabs = self.data["residential"]["unprotected_slabs"]
+
+        # Check if single bracket rate applies (standard K-Electric A1-R Unprotected method)
+        applicable_slab = None
+        for slab in unprotected_slabs:
+            min_u = slab["min_units"]
+            max_u = slab["max_units"]
+            if min_u <= units and (max_u is None or units <= max_u):
+                applicable_slab = slab
+                break
+
+        if applicable_slab is not None:
+            slab_rate = applicable_slab["base_rate"]
+            slab_name = applicable_slab["slab_name"]
+            single_bracket_cost = round(units * slab_rate, 2)
+
+            breakdown.append({
+                "slab_range": slab_name,
+                "units": round(units, 2),
+                "rate_per_unit": slab_rate,
+                "cost": single_bracket_cost
+            })
+            return single_bracket_cost, breakdown
+
+        # Fallback to progressive if no single bracket found
         remaining_units = units
         total_cost = 0.0
-
-        # In Pakistan's non-TOU residential billing:
-        # For unprotected consumers up to 700+ units, tariffs are applied progressively across slab blocks
-        for slab in slabs:
+        for slab in unprotected_slabs:
             min_u = slab["min_units"]
             max_u = slab["max_units"]
             rate = slab["base_rate"]
             name = slab["slab_name"]
 
             slab_capacity = (max_u - min_u + 1) if max_u is not None else float("inf")
-
             if remaining_units <= 0:
                 break
 
@@ -85,10 +141,25 @@ class TariffRepository:
                 "rate_per_unit": rate,
                 "cost": round(slab_cost, 2)
             })
-
             remaining_units -= units_in_this_slab
 
         return round(total_cost, 2), breakdown
+
+    def get_fixed_charges(self, sanctioned_load_kw: Optional[float], tariff_category: str = "A-1 Residential") -> float:
+        """
+        Calculates official NEPRA/K-Electric fixed charges based on sanctioned load.
+        Domestic A-1 (Unprotected / <= 5 kW): PKR 350.00 / kW per month.
+        Commercial A-2: PKR 500.00 / kW per month.
+        """
+        if not sanctioned_load_kw or sanctioned_load_kw <= 0:
+            return 0.0
+        
+        if "commercial" in tariff_category.lower() or "a-2" in tariff_category.lower():
+            rate = self.data.get("commercial_a2", {}).get("fixed_charges_per_kw", 500.00)
+        else:
+            rate = self.data.get("residential", {}).get("fixed_charges_per_kw", 350.00)
+            
+        return round(sanctioned_load_kw * rate, 2)
 
     def get_surcharges_and_taxes(self, units: float, base_cost: float, other_charges: float = 0.0) -> Dict[str, float]:
         """

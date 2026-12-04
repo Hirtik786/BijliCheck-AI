@@ -18,6 +18,7 @@ class MeterReading(BaseModel):
 
 class ItemizedCharges(BaseModel):
     cost_of_electricity: float = Field(0.0, description="Base energy charges (variable charges)")
+    fixed_charges: float = Field(0.0, description="Fixed charges based on sanctioned load")
     meter_rent: float = Field(0.0, description="Monthly meter rent / service charge")
     fuel_price_adjustment: float = Field(0.0, description="FPA (Fuel Price Adjustment)")
     fc_surcharge: float = Field(0.0, description="Financing Cost Surcharge (FC Surcharge)")
@@ -69,6 +70,13 @@ class ExtractedBillData(BaseModel):
     net_payable_within_due_date: float = Field(..., description="Total amount payable by due date")
     late_payment_surcharge: float = Field(0.0, description="Late payment surcharge (LPS)")
     amount_payable_after_due_date: float = Field(..., description="Total payable after due date")
+    
+    # Multi-tier Late Payment Surcharge Breakdown
+    late_payment_surcharge_5pct: Optional[float] = Field(None, description="5% LPS during grace period")
+    amount_payable_with_5pct_lps: Optional[float] = Field(None, description="Payable during grace period with 5% LPS")
+    grace_period_due_date: Optional[str] = Field(None, description="Grace period date range, e.g. 24-Sep-26 to 26-Sep-26")
+    late_payment_surcharge_10pct: Optional[float] = Field(None, description="10% LPS after grace period")
+    amount_payable_with_10pct_lps: Optional[float] = Field(None, description="Payable after grace period with 10% LPS")
     
     # History & Metadata
     history: List[HistoricalMonth] = Field(default_factory=list, description="Historical consumption table")

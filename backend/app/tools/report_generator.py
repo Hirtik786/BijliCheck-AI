@@ -1,11 +1,11 @@
 """
 Tool: generate_investigation_report
 Synthesizes sub-agent results and findings into a structured, validated InvestigationReport.
-Strictly adheres to the 4 mandatory evaluation categories:
-1. Verified Calculation Error
-2. Potential Anomaly
-3. No Significant Issue Detected
-4. Insufficient Information
+Strictly adheres to the 4 official audit categories:
+1. Verified – No Calculation Error
+2. Possible Discrepancy
+3. Confirmed Calculation Error
+4. Needs Tariff Verification
 """
 
 import uuid
@@ -41,32 +41,45 @@ def generate_investigation_report(
 
     # Determine Overall Category:
     # Hierarchy:
-    # 1. Any VERIFIED_CALCULATION_ERROR -> Verified Calculation Error
-    # 2. Any POTENTIAL_ANOMALY (high or medium severity) -> Potential Anomaly
-    # 3. Any INSUFFICIENT_INFORMATION -> Insufficient Information
-    # 4. Otherwise -> No Significant Issue Detected
+    # 1. Any CONFIRMED_CALCULATION_ERROR -> Confirmed Calculation Error
+    # 2. Any POSSIBLE_DISCREPANCY (high or medium severity) -> Possible Discrepancy
+    # 3. Any NEEDS_TARIFF_VERIFICATION -> Needs Tariff Verification
+    # 4. Otherwise -> Verified – No Calculation Error
 
-    has_calc_error = any(f.category == FindingCategory.VERIFIED_CALCULATION_ERROR for f in all_findings)
-    has_anomaly = any(f.category == FindingCategory.POTENTIAL_ANOMALY and f.severity in (FindingSeverity.HIGH, FindingSeverity.MEDIUM) for f in all_findings)
-    has_insufficient = any(f.category == FindingCategory.INSUFFICIENT_INFORMATION for f in all_findings)
+    has_calc_error = any(
+        f.category == FindingCategory.CONFIRMED_CALCULATION_ERROR
+        for f in all_findings
+    )
+    has_possible_discrepancy = any(
+        f.category == FindingCategory.POSSIBLE_DISCREPANCY
+        and f.severity in (FindingSeverity.HIGH, FindingSeverity.MEDIUM)
+        for f in all_findings
+    )
+    has_tariff_verification = any(
+        f.category == FindingCategory.NEEDS_TARIFF_VERIFICATION
+        for f in all_findings
+    )
 
-    total_discrepancy = 0.0
+    # Calculate total quantifiable overcharge ONLY from confirmed calculation errors
+    total_confirmed_discrepancy = 0.0
     for f in all_findings:
-        if f.discrepancy_amount is not None:
-            total_discrepancy += f.discrepancy_amount
+        if f.category == FindingCategory.CONFIRMED_CALCULATION_ERROR:
+            if f.discrepancy_amount is not None and f.discrepancy_amount > 0:
+                total_confirmed_discrepancy += f.discrepancy_amount
 
     if has_calc_error:
-        overall_category = FindingCategory.VERIFIED_CALCULATION_ERROR
-        severity_summary = "Calculation discrepancies were mathematically detected on this bill."
-    elif has_anomaly:
-        overall_category = FindingCategory.POTENTIAL_ANOMALY
+        overall_category = FindingCategory.CONFIRMED_CALCULATION_ERROR
+        severity_summary = "Calculation discrepancies were mathematically demonstrated on this bill."
+    elif has_possible_discrepancy:
+        overall_category = FindingCategory.POSSIBLE_DISCREPANCY
         severity_summary = "Potential billing anomalies or tariff threshold crossings were identified for review."
-    elif has_insufficient and bill.extraction_confidence < 0.7:
-        overall_category = FindingCategory.INSUFFICIENT_INFORMATION
-        severity_summary = "Key bill sections could not be conclusively verified due to incomplete or low-contrast document data."
+    elif has_tariff_verification:
+        overall_category = FindingCategory.NEEDS_TARIFF_VERIFICATION
+        severity_summary = "The calculation depends on a tariff, consumer category, or billing rule that requires verification."
     else:
-        overall_category = FindingCategory.NO_SIGNIFICANT_ISSUE_DETECTED
-        severity_summary = "No significant mathematical or tariff calculation issues were detected in this bill."
+        overall_category = FindingCategory.VERIFIED_NO_ERROR
+        severity_summary = "No mathematical or tariff calculation errors were detected in this bill."
+        total_confirmed_discrepancy = 0.0
 
     # Generate Executive Summary
     consumer_label = f"{bill.consumer_name} (Account #{bill.consumer_number})" if bill.consumer_name else f"{bill.provider} consumer #{bill.consumer_number}"
@@ -78,11 +91,11 @@ def generate_investigation_report(
     ]
     
     if tariff_assessment.slab_jump_detected:
-        summary_parts.append("Warning: Consumption crossed a critical tariff threshold, resulting in significantly higher marginal rates.")
+        summary_parts.append("Note: Consumption crossed a critical tariff threshold, resulting in higher marginal slab rates.")
     if consumption_analysis.consumption_surge_detected:
-        summary_parts.append(f"Consumption increased notably ({consumption_analysis.mom_percentage_change:+0.1f}%) compared to the previous month.")
-    if total_discrepancy > 0:
-        summary_parts.append(f"Total potential quantifiable discrepancy identified: PKR {total_discrepancy:,.2f}.")
+        summary_parts.append(f"Consumption increased ({consumption_analysis.mom_percentage_change:+0.1f}%) compared to previous month.")
+    if total_confirmed_discrepancy > 0:
+        summary_parts.append(f"Total confirmed mathematical overcharge: PKR {total_confirmed_discrepancy:,.2f}.")
 
     executive_summary = " ".join(summary_parts)
 
@@ -90,17 +103,17 @@ def generate_investigation_report(
     next_steps: List[str] = []
     nepra_eligible = False
 
-    if overall_category == FindingCategory.VERIFIED_CALCULATION_ERROR:
+    if overall_category == FindingCategory.CONFIRMED_CALCULATION_ERROR:
         nepra_eligible = True
         next_steps.extend([
             f"Lodge an immediate billing dispute at your nearest {bill.provider} Customer Facilitation Center (IBC) with this report.",
             "Request a corrected bill before the due date to avoid paying disputed amounts and late fees.",
             "If the DISCO does not rectify the calculation within 5 working days, submit a formal complaint to the NEPRA Consumer Affairs Division (toll-free 051-2013200 or online at nepra.org.pk) citing Regulation 13 of the Consumer Service Manual (CSM)."
         ])
-    elif overall_category == FindingCategory.POTENTIAL_ANOMALY:
+    elif overall_category == FindingCategory.POSSIBLE_DISCREPANCY:
         if tariff_assessment.slab_jump_detected:
             next_steps.append(
-                "Monitor daily meter dial readings. Keeping monthly consumption strictly under 200 units preserves Protected status (saving up to 60% on unit rates and avoiding 18% GST)."
+                "Monitor daily meter readings. Keeping monthly consumption strictly under 200 units preserves Protected status (saving up to 60% on unit rates and avoiding 18% GST)."
             )
         if consumption_analysis.consumption_surge_detected:
             next_steps.extend([
@@ -111,9 +124,15 @@ def generate_investigation_report(
             next_steps.append(
                 "Bring your previous paid bank receipt / banking app transaction ID to your DISCO IBC to get uncredited arrears removed."
             )
+    elif overall_category == FindingCategory.NEEDS_TARIFF_VERIFICATION:
+        next_steps.extend([
+            f"Contact {bill.provider} or visit your local IBC to verify your exact sanctioned load ({bill.sanctioned_load_kw} kW) and tariff classification.",
+            "Confirm whether your connection qualifies for Protected category status (requires consumption under 200 units for 6 consecutive months)."
+        ])
     else:
         next_steps.extend([
-            "Your bill's mathematical calculations and tariff classifications align with current NEPRA regulations.",
+            "Your bill's mathematical calculations, meter readings, and tariff rates align with official NEPRA schedules.",
+            f"Pay within the due date ({bill.due_date}) of PKR {bill.net_payable_within_due_date:,.2f} to avoid late payment surcharges.",
             "To keep electricity costs manageable, stagger heavy appliance use (irons, water pumps, washing machines) away from peak hours (6 PM - 10 PM)."
         ])
 
@@ -136,10 +155,15 @@ def generate_investigation_report(
         net_payable_within_due_date=bill.net_payable_within_due_date,
         late_payment_surcharge=bill.late_payment_surcharge,
         amount_payable_after_due_date=bill.amount_payable_after_due_date,
+        late_payment_surcharge_5pct=bill.late_payment_surcharge_5pct,
+        amount_payable_with_5pct_lps=bill.amount_payable_with_5pct_lps,
+        grace_period_due_date=bill.grace_period_due_date,
+        late_payment_surcharge_10pct=bill.late_payment_surcharge_10pct,
+        amount_payable_with_10pct_lps=bill.amount_payable_with_10pct_lps,
         overall_category=overall_category,
         overall_confidence=overall_confidence,
         executive_summary=executive_summary,
-        total_potential_overcharge_pkr=round(total_discrepancy, 2),
+        total_potential_overcharge_pkr=round(total_confirmed_discrepancy, 2),
         calculation_audit=calculation_audit,
         tariff_assessment=tariff_assessment,
         consumption_analysis=consumption_analysis,

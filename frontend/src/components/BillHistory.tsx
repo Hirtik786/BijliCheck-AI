@@ -28,16 +28,21 @@ export const BillHistory: React.FC<BillHistoryProps> = ({
     return matchesSearch && matchesFilter;
   });
 
-  const getVerdictBadge = (category: FindingCategory) => {
+  const getVerdictBadge = (category: FindingCategory | string) => {
     switch (category) {
+      case 'Confirmed Calculation Error':
       case 'Verified Calculation Error':
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Error</span>;
+        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">Confirmed Error</span>;
+      case 'Possible Discrepancy':
       case 'Potential Anomaly':
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Anomaly</span>;
+        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Possible Discrepancy</span>;
+      case 'Needs Tariff Verification':
       case 'Insufficient Information':
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-800">Incomplete</span>;
+        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Needs Tariff Check</span>;
+      case 'Verified – No Calculation Error':
+      case 'No Significant Issue Detected':
       default:
-        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Clear</span>;
+        return <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Verified</span>;
     }
   };
 
@@ -76,10 +81,10 @@ export const BillHistory: React.FC<BillHistoryProps> = ({
           className="px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-700 focus:outline-none focus:border-sky-500 bg-white"
         >
           <option value="all">All Verdicts</option>
-          <option value="Verified Calculation Error">Verified Calculation Error</option>
-          <option value="Potential Anomaly">Potential Anomaly</option>
-          <option value="No Significant Issue Detected">No Significant Issue Detected</option>
-          <option value="Insufficient Information">Insufficient Information</option>
+          <option value="Verified – No Calculation Error">Verified – No Calculation Error</option>
+          <option value="Possible Discrepancy">Possible Discrepancy</option>
+          <option value="Confirmed Calculation Error">Confirmed Calculation Error</option>
+          <option value="Needs Tariff Verification">Needs Tariff Verification</option>
         </select>
       </div>
 
