@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    width: 1280px;
+    height: 640px;
+    background: radial-gradient(circle at 85% 30%, #0F2847 0%, #081524 55%, #040A12 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #F8FAFC;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 70px;
+  }
+
+  /* Grid overlay */
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Ambient Glows */
+  .glow-cyan {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, transparent 70%);
+    top: -100px;
+    right: 150px;
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .glow-blue {
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, transparent 70%);
+    bottom: -120px;
+    left: 200px;
+    filter: blur(50px);
+    pointer-events: none;
+  }
+
+  /* Border line top */
+  .top-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2563EB, #06B6D4, #38BDF8, #2563EB);
+    box-shadow: 0 0 20px #06B6D4;
+  }
+
+  /* Left Content */
+  .content {
+    z-index: 10;
+    max-width: 680px;
+  }
+
+  /* Badges */
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .devfest-badge {
+    background: rgba(12, 42, 74, 0.85);
+    border: 1px solid #0284C7;
+    border-radius: 9999px;
+    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #E0F2FE;
+    box-shadow: 0 0 15px rgba(2, 132, 199, 0.3);
+  }
+  .dot-green {
+    width: 8px;
+    height: 8px;
+    background: #10B981;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10B981;
+  }
+  .track-badge {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid #334155;
+    border-radius: 9999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94A3B8;
+  }
+
+  /* Title */
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+  }
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #2563EB, #06B6D4);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.6);
+  }
+  .app-icon svg {
+    width: 34px;
+    height: 34px;
+    fill: #FFFFFF;
+  }
+  .main-title {
+    font-size: 52px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1;
+    background: linear-gradient(90deg, #FFFFFF 0%, #F1F5F9 50%, #38BDF8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .title-sub {
+    font-size: 52px;
+    font-weight: 300;
+    letter-spacing: -1.5px;
+    color: #38BDF8;
+    margin-left: 12px;
+  }
+
+  /* Tagline */
+  .tagline {
+    font-size: 23px;
+    font-weight: 600;
+    color: #BAE6FD;
+    letter-spacing: -0.2px;
+    margin-bottom: 14px;
+  }
+
+  /* Subtitle description */
+  .description {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #94A3B8;
+    margin-bottom: 28px;
+    max-width: 620px;
+  }
+
+  /* Feature Pills */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-width: 580px;
+    margin-bottom: 30px;
+  }
+  .feature-card {
+    background: rgba(15, 36, 59, 0.7);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(10px);
+  }
+  .feature-card span.icon {
+    font-size: 18px;
+  }
+  .feature-card span.text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #E2E8F0;
+  }
+
+  /* Footer meta */
+  .footer-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: #64748B;
+    font-weight: 500;
+  }
+  .repo-tag {
+    color: #38BDF8;
+    font-family: monospace;
+    font-weight: 600;
+    background: rgba(14, 165, 233, 0.1);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(14, 165, 233, 0.25);
+  }
+
+  /* Right Visual: Holographic Meter & Cards */
+  .visual-container {
+    z-index: 10;
+    position: relative;
+    width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Main Digital Meter Card */
+  .meter-box {
+    width: 380px;
+    background: linear-gradient(145deg, #132A42, #0A192B);
+    border: 2px solid #06B6D4;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 
+      0 20px 50px rgba(0, 0, 0, 0.6),
+      0 0 30px rgba(6, 182, 212, 0.35);
+    position: relative;
+  }
+
+  .meter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .meter-brand {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #38BDF8;
+    text-transform: uppercase;
+  }
+  .live-pill {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid #10B981;
+    color: #34D399;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Meter LCD Dial Screen */
+  .dial-screen {
+    background: #040E19;
+    border: 1.5px solid #1E3A8A;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+  }
+  .dial-number {
+    font-family: 'SFMono-Regular', Consolas, 'Courier New', monospace;
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: #38BDF8;
+    text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  }
+  .dial-unit {
+    font-size: 16px;
+    font-weight: 800;
+    color: #94A3B8;
+  }
+
+  /* Meter Audit Status Badges */
+  .meter-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-pill {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stat-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #F1F5F9;
+    margin-top: 2px;
+  }
+  .val-success {
+    color: #34D399;
+  }
+  .val-warn {
+    color: #FBBF24;
+  }
+
+  /* Floating Verdict Pill */
+  .floating-verdict {
+    position: absolute;
+    bottom: -22px;
+    left: 28px;
+    right: 28px;
+    background: linear-gradient(90deg, #065F46, #047857);
+    border: 1px solid #34D399;
+    border-radius: 12px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(52, 211, 153, 0.3);
+  }
+  .verdict-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ECFDF5;
+  }
+  .verdict-conf {
+    font-size: 11px;
+    font-weight: 600;
+    color: #A7F3D0;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-border"></div>
+<div class="grid-bg"></div>
+<div class="glow-cyan"></div>
+<div class="glow-blue"></div>
+
+<!-- Left Main Content Area -->
+<div class="content">
+  <div class="badge-row">
+    <div class="devfest-badge">
+      <span class="dot-green"></span>
+      DEVFEST PAKISTAN 2026 &bull; AGENTS OF CHANGE
+    </div>
+    <div class="track-badge">Google Cloud Vertex AI</div>
+  </div>
+
+  <div class="title-group">
+    <div class="app-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M13 2L3 14h8l-2 8 10-12h-8l2-8z"/>
+      </svg>
+    </div>
+    <div style="display: flex; align-items: baseline;">
+      <span class="main-title">BijliCheck</span>
+      <span class="title-sub">AI</span>
+    </div>
+  </div>
+
+  <div class="tagline">
+    Understand Your Bill. Detect Discrepancies. Take Control.
+  </div>
+
+  <div class="description">
+    An autonomous multi-agent electricity bill investigation system for Pakistan. Audits meter dial math, verifies statutory NEPRA tariffs, detects 200-kWh cliff jumps, and generates certified dispute actions.
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="icon">⚡</span>
+      <span class="text">5 Specialized AI Agents</span>
+    </div>
+    <div class="feature-card">
+      <span class="icon">🧮</span>
+      <span class="text">Deterministic NEPRA Math</span>
+    </div>
+    <div class="feature-card">
+      <span class="icon">🔍</span>
+      <span class="text">Multimodal Gemini 2.5 Flash</span>
+    </div>
+    <div class="feature-card">
+      <span class="icon">⚖️</span>
+      <span class="text">Certified Dispute Generator</span>
+    </div>
+  </div>
+
+  <div class="footer-meta">
+    <span>K-Electric &bull; LESCO &bull; IESCO &bull; MEPCO</span>
+    <span>&bull;</span>
+    <span class="repo-tag">Hirtik786/BijliCheck-AI</span>
+  </div>
+</div>
+
+<!-- Right Digital Meter & Audit Card Visual -->
+<div class="visual-container">
+  <div class="meter-box">
+    <div class="meter-header">
+      <div class="meter-brand">NEPRA DIGITAL AUDITOR</div>
+      <div class="live-pill">&bull; AUDIT ACTIVE</div>
+    </div>
+
+    <div class="dial-screen">
+      <span class="dial-number">0218.0</span>
+      <span class="dial-unit">kWh</span>
+    </div>
+
+    <div class="meter-stats">
+      <div class="stat-pill">
+        <div class="stat-label">Dial Arithmetic</div>
+        <div class="stat-val val-success">13262 - 13044 = 218</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Tariff Status</div>
+        <div class="stat-val val-warn">218U (Cliff Jump)</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Base Energy Cost</div>
+        <div class="stat-val">PKR 4,431.52</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-label">Taxes &amp; Surcharges</div>
+        <div class="stat-val">PKR 6,300.48</div>
+      </div>
+    </div>
+
+    <!-- Floating Standardized Verdict -->
+    <div class="floating-verdict">
+      <span class="verdict-text">&#10003; Verified &ndash; No Calculation Error</span>
+      <span class="verdict-conf">95% Conf</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
